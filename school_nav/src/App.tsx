@@ -1,27 +1,18 @@
-import { useState } from "react";
-
-import SearchBar from "./components/SearchBar";
-import CampusMap from "./components/CampusMap";
+import CampusScene from "./components/CampusScene";
 
 function App() {
 
-    const [destination, setDestination] = useState<string>("");
-
-    function handleSearch(destination: string): void {
-        console.log("Searching for:", destination);
-    }
-
     return (
-        <div>
-            <h1>CSUF Navigation</h1>
+        <div style={{
+            width: "100vw",
+            height: "100vh"
+        }}>
 
-            <SearchBar onSearch={handleSearch} />
+            <CampusScene />
 
-            <p>Destination: {destination}</p>
-
-            <CampusMap />
         </div>
     );
+
 }
 
 export default App;

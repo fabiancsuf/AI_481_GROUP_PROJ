@@ -10,3 +10,12 @@
 * npm: Node package manager: package manager that witholds java script packages need for java development
 * Vite: Build Environment: Provides local web host, uses dynamic refresh, provides basic folders
 * Package.json: Witholds all dependencies
+
+
+
+// Installs
+
+sudo apt install npm
+npm install three @react-three/fiber @react-three/drei @turf/turf   // Three: 3D engine // @react-three/fiber Allows react to manage 3D objs from Three // @react=three/drei already made grid system etc...
+npm install -D @types/three
+
