@@ -2,7 +2,7 @@
 
 # AI_NAV_PROJ
 
-#DEVELOPED BY
+# DEVELOPED BY
 * Fabian Osegueda
 * <NAME>
 * <NAME>
