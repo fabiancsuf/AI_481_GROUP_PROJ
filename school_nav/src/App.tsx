@@ -1,14 +1,27 @@
 import { useState } from "react";
 import CampusScene from "./components/CampusScene";
 import SearchBar from "./components/SearchBar";
+import { buildings } from "./data/buildings";
+
+function findBuilding(query: string) {
+    const normalized = query.trim().toLowerCase();
+    if (!normalized) {
+        return undefined;
+    }
+    return buildings.find((building) => building.name.toLowerCase() === normalized);
+}
 
 function App() {
 
-    const [searchResult, setSearchResult] = useState("");
+    const [searchedName, setSearchedName] = useState("");
+    const [hasSearched, setHasSearched] = useState(false);
 
     function handleSearch(destination: string) {
-        setSearchResult(destination);
+        setSearchedName(destination);
+        setHasSearched(true);
     }
+
+    const matchedBuilding = hasSearched ? findBuilding(searchedName) : undefined;
 
     return (
         <div style={{
@@ -27,12 +40,19 @@ function App() {
             }}>
                 <SearchBar onSearch={handleSearch} />
 
-                {searchResult && (
-                    <div>Searched for: {searchResult}</div>
+                {hasSearched && (
+                    matchedBuilding ? (
+                        <div>
+                            <strong>{matchedBuilding.name}</strong>
+                            <div>{matchedBuilding.description}</div>
+                        </div>
+                    ) : (
+                        <div>No building named "{searchedName}" was found</div>
+                    )
                 )}
             </div>
 
-            <CampusScene />
+            <CampusScene selectedBuildingId={matchedBuilding?.id} />
 
         </div>
     );

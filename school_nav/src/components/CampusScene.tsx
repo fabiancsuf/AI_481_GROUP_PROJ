@@ -5,6 +5,9 @@ import {
 		Grid
 } from "@react-three/drei" // Importing needed Objects from Scene
 
+import { buildings } from "../data/buildings"
+import Building from "./Building"
+
 
 function Ground()
 {
@@ -46,7 +49,11 @@ function CampusGrid() {
 }
 
 
-export default function CampusScene() {
+type CampusSceneProps = {
+    selectedBuildingId?: string;
+};
+
+export default function CampusScene({ selectedBuildingId }: CampusSceneProps) {
 
     return (
 
@@ -71,6 +78,15 @@ export default function CampusScene() {
             <Ground />
 
             <CampusGrid />
+
+            {/* Buildings */}
+            {buildings.map((building) => (
+                <Building
+                    key={building.id}
+                    building={building}
+                    highlighted={building.id === selectedBuildingId}
+                />
+            ))}
 
             {/* Coordinate Axes */}
             <axesHelper args={[50]} />
