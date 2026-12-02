@@ -246,6 +246,15 @@ export const buildings: Building[] = [
         heightFeet: 20,
     },
     {
+        id: "uh",
+        name: "University Hall",
+        abbr: "UH",
+        description: "Classrooms and administrative offices, near Carl's Jr.",
+        position: [580, 260],
+        footprintFeet: [100, 80],
+        heightFeet: 35,
+    },
+    {
         id: "sgmh",
         name: "Steven G. Mihaylo Hall",
         abbr: "SGMH",

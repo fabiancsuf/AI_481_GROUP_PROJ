@@ -7,17 +7,19 @@ export type WalkwayNode = {
 
 export type WalkwayEdge = [string, string];
 
-// Node representing the user's current location: the central campus
-// quad, used as the hub for the west/core cluster of buildings.
+// Node representing the user's current location: the real central
+// Quad plaza (bounded by Pollak Library, the Education-Classroom
+// Building, CPAC, and Humanities), per the campus's own sculpture-map
+// layout.
 export const START_NODE_ID = "quad";
 
-// Waypoints that aren't buildings: a handful of path hubs standing in
-// for the real campus drives/walkways connecting building clusters,
-// since we don't have the actual path network digitized.
+// Waypoints that aren't buildings: real campus plazas/path junctions
+// (quad, the Langsdorf Hall fountain plaza), plus a few path hubs
+// standing in for drives/walkways we haven't individually traced yet.
 const junctions: WalkwayNode[] = [
-    { id: START_NODE_ID, position: [247, 79] }, // central quad (TSU/PL/CPAC/MH/B)
+    { id: START_NODE_ID, position: [247, 79] }, // central Quad (PL/EC/CPAC/Humanities)
+    { id: "lh-plaza", position: [480, 310] }, // fountain plaza in front of Langsdorf Hall
     { id: "ecs-quad", position: [440, -73] }, // Engineering/CS/EC/KHS/TG/SRC cluster
-    { id: "south-hub", position: [509, 301] }, // DBH/GH/LH/AD/SGMH/MC/GC/Marriott/College Park/CJ
     { id: "residence-hub", position: [572, -292] }, // RH/GAS/RGC/SHCC/T/MS/TS/TSC/Heritage House
     { id: "west-hub", position: [-102, -123] }, // ASC/TH/VA/UP/GAH/CY/CC/P
 ];
@@ -31,25 +33,32 @@ export const walkwayNodes: WalkwayNode[] = [
 // Walkable connections between nodes, by id. Undirected: a path can be
 // walked in either direction. Distance is derived from node positions
 // (see src/lib/pathfinding.ts), not stored here, so moving a building
-// keeps routing correct.
+// keeps routing correct. Where CSUF's own campus maps
+// (fullerton.edu/arts/art/about/sculpture-collections-map.html) show a
+// direct path between two buildings, that's an edge here instead of
+// routing both through an abstract hub.
 export const walkwayEdges: WalkwayEdge[] = [
     // Hub backbone
     ["quad", "ecs-quad"],
-    ["quad", "south-hub"],
+    ["quad", "lh-plaza"],
     ["quad", "west-hub"],
     ["ecs-quad", "residence-hub"],
-    ["south-hub", "residence-hub"],
-    ["west-hub", "south-hub"],
+    ["lh-plaza", "residence-hub"],
+    ["west-hub", "lh-plaza"],
 
-    // Central quad cluster
+    // Central quad cluster: the Quad is bounded by Pollak Library and
+    // the Education-Classroom Building to the north, CPAC to the west,
+    // and Humanities to the east.
     ["quad", "tsu"],
     ["quad", "library"],
-    ["quad", "mccarthy"],
+    ["quad", "ec"],
     ["quad", "cpac"],
-    ["quad", "b"],
+    ["quad", "humanities"],
     ["mccarthy", "library"],
     ["mccarthy", "humanities"],
     ["humanities", "gh"],
+    ["tsu", "b"],
+    ["quad", "b"],
 
     // Engineering/Computer Science/Education/Kinesiology/Gym cluster
     ["ecs-quad", "engineering"],
@@ -58,18 +67,23 @@ export const walkwayEdges: WalkwayEdge[] = [
     ["ecs-quad", "khs"],
     ["ecs-quad", "titan-gym"],
     ["ecs-quad", "src"],
+    ["src", "titan-gym"],
+    ["titan-gym", "khs"],
 
-    // South cluster (business, admin, classrooms, housing south of Nutwood)
-    ["south-hub", "dbh"],
-    ["south-hub", "gh"],
-    ["south-hub", "lh"],
-    ["south-hub", "ad"],
-    ["south-hub", "sgmh"],
-    ["south-hub", "mc"],
-    ["south-hub", "gc"],
-    ["south-hub", "marriott"],
-    ["south-hub", "college-park"],
-    ["south-hub", "cj"],
+    // South cluster: the Langsdorf Hall fountain plaza is the real
+    // local hub, bordered by McCarthy Hall, Dan Black Hall, Langsdorf
+    // Hall itself, University Hall, and Steven G. Mihaylo Hall.
+    ["lh-plaza", "mccarthy"],
+    ["lh-plaza", "dbh"],
+    ["lh-plaza", "lh"],
+    ["lh-plaza", "sgmh"],
+    ["lh-plaza", "uh"],
+    ["uh", "ad"],
+    ["uh", "cj"],
+    ["dbh", "mc"],
+    ["dbh", "gc"],
+    ["sgmh", "college-park"],
+    ["sgmh", "marriott"],
 
     // Residence/dining/health cluster (east side)
     ["residence-hub", "rh"],
@@ -82,11 +96,13 @@ export const walkwayEdges: WalkwayEdge[] = [
     ["residence-hub", "tsc"],
     ["residence-hub", "heritage-house"],
 
-    // West cluster (police, alumni, arts, facilities)
+    // West cluster: University Police connects directly to the
+    // Goheller Alumni House per the campus map, then on to the rest
+    // of this cluster.
+    ["up", "gah"],
     ["west-hub", "asc"],
     ["west-hub", "th"],
     ["west-hub", "va"],
-    ["west-hub", "up"],
     ["west-hub", "gah"],
     ["west-hub", "cy"],
     ["west-hub", "cc"],
