@@ -1,5 +1,6 @@
 import { buildings } from "../data/buildings";
 import { tracedPaths } from "../data/tracedPaths";
+import { buildingPerimeterPaths } from "./buildingPerimeter";
 import { UNITS_PER_FOOT } from "./scale";
 
 // Grid resolution: each cell is this many scene units (~18 ft) across.
@@ -123,27 +124,34 @@ function buildGrid(): WalkabilityGrid {
 
     // Mark cells within PATH_BUFFER of any traced path segment as
     // on-path. Rasterizing per-segment over its own local bounding box
-    // keeps this cheap even for a few hundred segments.
-    for (const line of tracedPaths) {
-        for (let i = 0; i < line.length - 1; i++) {
-            const [ax, az] = line[i];
-            const [bx, bz] = line[i + 1];
-            const segMinCol = Math.max(0, Math.floor((Math.min(ax, bx) - PATH_BUFFER - minX) / CELL_SIZE));
-            const segMaxCol = Math.min(cols - 1, Math.ceil((Math.max(ax, bx) + PATH_BUFFER - minX) / CELL_SIZE));
-            const segMinRow = Math.max(0, Math.floor((Math.min(az, bz) - PATH_BUFFER - minZ) / CELL_SIZE));
-            const segMaxRow = Math.min(rows - 1, Math.ceil((Math.max(az, bz) + PATH_BUFFER - minZ) / CELL_SIZE));
+    // keeps this cheap even for a few hundred segments. Building
+    // perimeter loops get the same treatment, so the apron sidewalk
+    // ringing each building is just as cheap to route along as a real
+    // traced sidewalk.
+    function markOnPath(lines: [number, number][][]) {
+        for (const line of lines) {
+            for (let i = 0; i < line.length - 1; i++) {
+                const [ax, az] = line[i];
+                const [bx, bz] = line[i + 1];
+                const segMinCol = Math.max(0, Math.floor((Math.min(ax, bx) - PATH_BUFFER - minX) / CELL_SIZE));
+                const segMaxCol = Math.min(cols - 1, Math.ceil((Math.max(ax, bx) + PATH_BUFFER - minX) / CELL_SIZE));
+                const segMinRow = Math.max(0, Math.floor((Math.min(az, bz) - PATH_BUFFER - minZ) / CELL_SIZE));
+                const segMaxRow = Math.min(rows - 1, Math.ceil((Math.max(az, bz) + PATH_BUFFER - minZ) / CELL_SIZE));
 
-            for (let row = segMinRow; row <= segMaxRow; row++) {
-                const cz = minZ + (row + 0.5) * CELL_SIZE;
-                for (let col = segMinCol; col <= segMaxCol; col++) {
-                    const cx = minX + (col + 0.5) * CELL_SIZE;
-                    if (distanceToSegment(cx, cz, ax, az, bx, bz) <= PATH_BUFFER) {
-                        onPath[row * cols + col] = 1;
+                for (let row = segMinRow; row <= segMaxRow; row++) {
+                    const cz = minZ + (row + 0.5) * CELL_SIZE;
+                    for (let col = segMinCol; col <= segMaxCol; col++) {
+                        const cx = minX + (col + 0.5) * CELL_SIZE;
+                        if (distanceToSegment(cx, cz, ax, az, bx, bz) <= PATH_BUFFER) {
+                            onPath[row * cols + col] = 1;
+                        }
                     }
                 }
             }
         }
     }
+    markOnPath(tracedPaths);
+    markOnPath(buildingPerimeterPaths);
 
     return { originX: minX, originZ: minZ, cols, rows, cellSize: CELL_SIZE, walkable, onPath };
 }

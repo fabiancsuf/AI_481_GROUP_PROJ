@@ -1,8 +1,10 @@
 import { tracedPaths } from "../data/tracedPaths";
+import { buildingPerimeterPaths } from "../lib/buildingPerimeter";
 
 const PAVEMENT_Y = 0.5;
 const PAVEMENT_WIDTH = 6;
 const PAVEMENT_COLOR = "#b7b3a8";
+const RING_WIDTH = 5;
 
 type PathSegmentProps = {
     from: [number, number];
@@ -32,8 +34,9 @@ export function PathSegment({ from, to, y, width, color }: PathSegmentProps) {
 }
 
 // Renders the real, OpenStreetMap-traced sidewalks/paths (see
-// src/data/tracedPaths.ts) as pavement strips, rather than an
-// abstract hand-authored graph.
+// src/data/tracedPaths.ts) as pavement strips, plus a thin apron
+// sidewalk ringing every building (see src/lib/buildingPerimeter.ts),
+// rather than an abstract hand-authored graph.
 function Walkways() {
 
     return (
@@ -46,6 +49,18 @@ function Walkways() {
                         to={line[segmentIndex + 1]}
                         y={PAVEMENT_Y}
                         width={PAVEMENT_WIDTH}
+                        color={PAVEMENT_COLOR}
+                    />
+                ))
+            )}
+            {buildingPerimeterPaths.map((ring, ringIndex) =>
+                ring.slice(0, -1).map((from, segmentIndex) => (
+                    <PathSegment
+                        key={`ring-${ringIndex}-${segmentIndex}`}
+                        from={from}
+                        to={ring[segmentIndex + 1]}
+                        y={PAVEMENT_Y}
+                        width={RING_WIDTH}
                         color={PAVEMENT_COLOR}
                     />
                 ))
