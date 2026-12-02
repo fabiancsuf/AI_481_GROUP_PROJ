@@ -4,7 +4,7 @@ type RouteProps = {
     positions: [number, number][];
 };
 
-const ROUTE_Y = 0.05;
+const ROUTE_Y = 0.6;
 const ROUTE_WIDTH = 7;
 const ROUTE_COLOR = "#ff8c00";
 

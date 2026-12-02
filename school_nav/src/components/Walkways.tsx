@@ -1,6 +1,6 @@
 import { tracedPaths } from "../data/tracedPaths";
 
-const PAVEMENT_Y = 0.03;
+const PAVEMENT_Y = 0.5;
 const PAVEMENT_WIDTH = 6;
 const PAVEMENT_COLOR = "#b7b3a8";
 

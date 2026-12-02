@@ -4,11 +4,11 @@ import { tracedStreets } from "../data/tracedStreets";
 // Streets render wider, darker, and lower than the pale pedestrian
 // pavement (see Walkways.tsx), with a painted centerline, so the two
 // are never mistaken for each other.
-const STREET_Y = 0.02;
+const STREET_Y = 0.2;
 const STREET_WIDTH = 14;
 const STREET_COLOR = "#3a3a3a";
 
-const STRIPE_Y = 0.04;
+const STRIPE_Y = 0.3;
 const STRIPE_WIDTH = 0.8;
 const STRIPE_COLOR = "#e6c229";
 

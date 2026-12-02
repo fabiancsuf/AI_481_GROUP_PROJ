@@ -55,9 +55,10 @@ export default function CampusScene({
             camera={{
                 position: [700, 700, 700],
                 fov: 50,
-                near: 0.1,
+                near: 1,
                 far: 3000
             }}
+            gl={{ logarithmicDepthBuffer: true }}
         >
 
             {/* Lighting */}
