@@ -8,6 +8,7 @@ import { buildings } from "../data/buildings"
 import { QUAD_POSITION } from "../data/walkways"
 import Building from "./Building"
 import Walkways from "./Walkways"
+import Streets from "./Streets"
 import Route from "./Route"
 
 
@@ -78,6 +79,9 @@ export default function CampusScene({
                     highlighted={building.id === selectedBuildingId || building.id === startBuildingId}
                 />
             ))}
+
+            {/* Streets */}
+            <Streets />
 
             {/* Walkways */}
             <Walkways />
