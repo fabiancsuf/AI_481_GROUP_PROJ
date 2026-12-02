@@ -37,11 +37,19 @@ function Ground()
 type CampusSceneProps = {
     selectedBuildingId?: string;
     routePositions?: [number, number][];
+    startNodeId?: string;
 };
 
-const startNode = walkwayNodes.find((node) => node.id === START_NODE_ID)!;
+const defaultStartNode = walkwayNodes.find((node) => node.id === START_NODE_ID)!;
+const nodeById = new Map(walkwayNodes.map((node) => [node.id, node]));
 
-export default function CampusScene({ selectedBuildingId, routePositions = [] }: CampusSceneProps) {
+export default function CampusScene({
+    selectedBuildingId,
+    routePositions = [],
+    startNodeId,
+}: CampusSceneProps) {
+
+    const startNode = (startNodeId && nodeById.get(startNodeId)) || defaultStartNode;
 
     return (
 
@@ -80,7 +88,7 @@ export default function CampusScene({ selectedBuildingId, routePositions = [] }:
             {/* Route to the searched building */}
             <Route positions={routePositions} />
 
-            {/* "You are here" marker at the central quad */}
+            {/* "You are here" marker at the chosen starting point */}
             <mesh position={[startNode.position[0], 2, startNode.position[1]]}>
                 <sphereGeometry args={[3, 16, 16]} />
                 <meshStandardMaterial color="#00bcd4" />

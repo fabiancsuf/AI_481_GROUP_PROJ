@@ -2,11 +2,12 @@ import { useState } from "react";
 import "../components_css/SearchBar.css"
 
 type SearchBarProps = {
-    onSearch: (destination: string) => void;
+    onSearch: (from: string, destination: string) => void;
 };
 
 function SearchBar({ onSearch }: SearchBarProps) {
 
+    const [from, setFrom] = useState("");
     const [destination, setDestination] = useState("");
 
     return (
@@ -14,16 +15,27 @@ function SearchBar({ onSearch }: SearchBarProps) {
 
             <input
                 type="text"
-                placeholder="Where do you want to go?"
-                value={destination}
+                placeholder="Starting point (default: campus center)"
+                value={from}
                 onChange={(event) => {
-                    setDestination(event.target.value);
+                    setFrom(event.target.value);
                 }}
             />
 
-            <button onClick={() => onSearch(destination)}>
-                Search
-            </button>
+            <div className="search-row">
+                <input
+                    type="text"
+                    placeholder="Where do you want to go?"
+                    value={destination}
+                    onChange={(event) => {
+                        setDestination(event.target.value);
+                    }}
+                />
+
+                <button onClick={() => onSearch(from, destination)}>
+                    Search
+                </button>
+            </div>
 
         </div>
     );

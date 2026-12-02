@@ -18,18 +18,23 @@ function findBuilding(query: string) {
 
 function App() {
 
-    const [searchedName, setSearchedName] = useState("");
+    const [fromQuery, setFromQuery] = useState("");
+    const [destinationQuery, setDestinationQuery] = useState("");
     const [hasSearched, setHasSearched] = useState(false);
 
-    function handleSearch(destination: string) {
-        setSearchedName(destination);
+    function handleSearch(from: string, destination: string) {
+        setFromQuery(from);
+        setDestinationQuery(destination);
         setHasSearched(true);
     }
 
-    const matchedBuilding = hasSearched ? findBuilding(searchedName) : undefined;
+    const matchedBuilding = hasSearched ? findBuilding(destinationQuery) : undefined;
+    const startBuilding = hasSearched ? findBuilding(fromQuery) : undefined;
+    const startNotFound = hasSearched && fromQuery.trim() !== "" && !startBuilding;
+    const startNodeId = startBuilding?.id ?? START_NODE_ID;
 
     const routeNodeIds = matchedBuilding
-        ? findShortestPath(START_NODE_ID, matchedBuilding.id)
+        ? findShortestPath(startNodeId, matchedBuilding.id)
         : null;
 
     const routePositions = (routeNodeIds ?? [])
@@ -58,12 +63,24 @@ function App() {
                         <div>
                             <strong>{matchedBuilding.name}</strong>
                             <div>{matchedBuilding.description}</div>
+                            {startNotFound && (
+                                <div>
+                                    Starting point "{fromQuery}" not found — routing from the campus
+                                    center instead.
+                                </div>
+                            )}
                             {routeNodeIds && (
-                                <div>Route found: {routeNodeIds.length - 1} leg(s) from your location.</div>
+                                routeNodeIds.length > 1 ? (
+                                    <div>Route found: {routeNodeIds.length - 1} leg(s){" "}
+                                        {startBuilding ? `from ${startBuilding.name}.` : "from the campus center."}
+                                    </div>
+                                ) : (
+                                    <div>You're already there!</div>
+                                )
                             )}
                         </div>
                     ) : (
-                        <div>No building named "{searchedName}" was found</div>
+                        <div>No building named "{destinationQuery}" was found</div>
                     )
                 )}
             </div>
@@ -71,6 +88,7 @@ function App() {
             <CampusScene
                 selectedBuildingId={matchedBuilding?.id}
                 routePositions={routePositions}
+                startNodeId={startNodeId}
             />
 
         </div>
