@@ -2,10 +2,11 @@ import { useState } from "react";
 import CampusScene from "./components/CampusScene";
 import SearchBar from "./components/SearchBar";
 import { buildings } from "./data/buildings";
-import { walkwayNodes, START_NODE_ID } from "./data/walkways";
+import { START_NODE_ID } from "./data/walkways";
+import { routingNodes } from "./lib/walkwayGraph";
 import { findShortestPath } from "./lib/pathfinding";
 
-const nodeById = new Map(walkwayNodes.map((node) => [node.id, node]));
+const nodeById = new Map(routingNodes.map((node) => [node.id, node]));
 
 function findBuilding(query: string) {
     const normalized = query.trim().toLowerCase();

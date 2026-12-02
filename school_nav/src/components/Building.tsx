@@ -1,15 +1,11 @@
 import { Billboard, Text } from "@react-three/drei";
 import type { Building as BuildingData } from "../data/buildings";
+import { UNITS_PER_FOOT } from "../lib/scale";
 
 type BuildingProps = {
     building: BuildingData;
     highlighted: boolean;
 };
-
-// Scene units per real-world foot. Keeps buildings sized relative to each
-// other (and to the estimated campus layout in buildings.ts) without
-// scaling the scene to true 1:1 feet.
-const UNITS_PER_FOOT = 1 / 3;
 
 function Building({ building, highlighted }: BuildingProps) {
 

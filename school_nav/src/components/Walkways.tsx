@@ -1,4 +1,4 @@
-import { walkwayNodes, walkwayEdges } from "../data/walkways";
+import { routingNodes, routingEdges } from "../lib/walkwayGraph";
 
 const PAVEMENT_Y = 0.03;
 const PAVEMENT_WIDTH = 6;
@@ -33,11 +33,11 @@ export function PathSegment({ from, to, y, width, color }: PathSegmentProps) {
 
 function Walkways() {
 
-    const nodeById = new Map(walkwayNodes.map((node) => [node.id, node]));
+    const nodeById = new Map(routingNodes.map((node) => [node.id, node]));
 
     return (
         <>
-            {walkwayEdges.map(([fromId, toId]) => {
+            {routingEdges.map(([fromId, toId]) => {
                 const from = nodeById.get(fromId);
                 const to = nodeById.get(toId);
                 if (!from || !to) {

@@ -1,4 +1,4 @@
-import { walkwayNodes, walkwayEdges } from "../data/walkways";
+import { routingNodes as walkwayNodes, routingEdges as walkwayEdges } from "./walkwayGraph";
 
 function distance(a: [number, number], b: [number, number]): number {
     return Math.hypot(a[0] - b[0], a[1] - b[1]);
