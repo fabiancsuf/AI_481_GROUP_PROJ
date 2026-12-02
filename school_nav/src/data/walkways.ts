@@ -57,6 +57,7 @@ export const walkwayEdges: WalkwayEdge[] = [
     ["mccarthy", "library"],
     ["mccarthy", "humanities"],
     ["humanities", "gh"],
+    ["ec", "humanities"],
     ["tsu", "b"],
     ["quad", "b"],
 
@@ -72,12 +73,14 @@ export const walkwayEdges: WalkwayEdge[] = [
 
     // South cluster: the Langsdorf Hall fountain plaza is the real
     // local hub, bordered by McCarthy Hall, Dan Black Hall, Langsdorf
-    // Hall itself, University Hall, and Steven G. Mihaylo Hall.
+    // Hall itself, University Hall, Gordon Hall, and Steven G. Mihaylo
+    // Hall.
     ["lh-plaza", "mccarthy"],
     ["lh-plaza", "dbh"],
     ["lh-plaza", "lh"],
     ["lh-plaza", "sgmh"],
     ["lh-plaza", "uh"],
+    ["lh-plaza", "gh"],
     ["uh", "ad"],
     ["uh", "cj"],
     ["dbh", "mc"],
