@@ -2,12 +2,8 @@ import { Canvas } from "@react-three/fiber" // importing from file Canvas obj
 
 import {
 		OrbitControls,
-		Grid,
-		Box 
+		Grid
 } from "@react-three/drei" // Importing needed Objects from Scene
-
-import * as THREE from "three" // File Object
-import * as turf from "@turf/turf" // File Object
 
 
 function Ground()
@@ -19,7 +15,7 @@ function Ground()
 		position = {[0, 0, 0]}
 	>
 
-	<planeGeometry arg = {[500, 500]} />
+	<planeGeometry args = {[500, 500]} />
 
 	<meshStandardMaterial color="#808080" />
 
@@ -63,7 +59,7 @@ export default function CampusScene() {
             }}
         >
 
-            // Lighting
+            {/* Lighting */}
             <ambientLight intensity={1} />
 
             <directionalLight
@@ -71,15 +67,15 @@ export default function CampusScene() {
                 intensity={2}
             />
 
-           // Environment
+            {/* Environment */}
             <Ground />
 
             <CampusGrid />
 
-            // Coordinate Axes
+            {/* Coordinate Axes */}
             <axesHelper args={[50]} />
 
-            // Camera Controls
+            {/* Camera Controls */}
             <OrbitControls
                 makeDefault
                 enableDamping
