@@ -78,7 +78,7 @@ export default function CampusScene({
                 <Building
                     key={building.id}
                     building={building}
-                    highlighted={building.id === selectedBuildingId}
+                    highlighted={building.id === selectedBuildingId || building.id === startNodeId}
                 />
             ))}
 
