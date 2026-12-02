@@ -22,6 +22,12 @@ const junctions: WalkwayNode[] = [
     { id: "ecs-quad", position: [440, -73] }, // Engineering/CS/EC/KHS/TG/SRC cluster
     { id: "residence-hub", position: [572, -292] }, // RH/GAS/RGC/SHCC/T/MS/TS/TSC/Heritage House
     { id: "west-hub", position: [-102, -123] }, // ASC/TH/VA/UP/GAH/CY/CC/P
+    // The real shortest walk from the ECS cluster to the south cluster
+    // cuts straight through the gaps between these building pairs,
+    // rather than detouring via any building's own entrance.
+    { id: "pl-ec-gap", position: [471, 50] }, // between Pollak Library and Education-Classroom
+    { id: "lh-gh-gap", position: [516, 259] }, // between Langsdorf Hall and Gordon Hall
+    { id: "ad-uh-gap", position: [562, 282] }, // between Admissions Office and University Hall
 ];
 
 // Every walkable point: each building entrance, plus the junctions above.
@@ -57,7 +63,6 @@ export const walkwayEdges: WalkwayEdge[] = [
     ["mccarthy", "library"],
     ["mccarthy", "humanities"],
     ["humanities", "gh"],
-    ["ec", "humanities"],
     ["tsu", "b"],
     ["quad", "b"],
 
@@ -70,6 +75,20 @@ export const walkwayEdges: WalkwayEdge[] = [
     ["ecs-quad", "src"],
     ["src", "titan-gym"],
     ["titan-gym", "khs"],
+
+    // Direct corridor from the ECS cluster to the south cluster, cutting
+    // between PL/EC, then LH/GH, then AD/UH -- the real shortest walk,
+    // rather than detouring through any building's own entrance.
+    ["ecs-quad", "pl-ec-gap"],
+    ["pl-ec-gap", "library"],
+    ["pl-ec-gap", "ec"],
+    ["pl-ec-gap", "lh-gh-gap"],
+    ["lh-gh-gap", "lh"],
+    ["lh-gh-gap", "gh"],
+    ["lh-gh-gap", "ad-uh-gap"],
+    ["ad-uh-gap", "ad"],
+    ["ad-uh-gap", "uh"],
+    ["ad-uh-gap", "sgmh"],
 
     // South cluster: the Langsdorf Hall fountain plaza is the real
     // local hub, bordered by McCarthy Hall, Dan Black Hall, Langsdorf
