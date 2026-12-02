@@ -93,27 +93,17 @@ export const buildings: Building[] = [
         abbr: "E",
         description: "Home to the College of Engineering and Computer Science.",
         position: [669, -55],
-        footprintFeet: [160, 100],
+        footprintFeet: [120, 100],
         heightFeet: 80,
-        // Three parallel classroom wings (a wing flanking each side of
-        // the middle one) joined by end bridges, per the map.
-        footprintHoles: [
-            [[-0.5, -0.8], [-0.25, -0.8], [-0.25, 0.8], [-0.5, 0.8]],
-            [[0.25, -0.8], [0.5, -0.8], [0.5, 0.8], [0.25, 0.8]],
-        ],
     },
     {
         id: "cs",
         name: "Computer Science",
         abbr: "CS",
         description: "Computer science classrooms and labs.",
-        position: [735, -55],
-        footprintFeet: [150, 90],
+        position: [709, -55],
+        footprintFeet: [110, 90],
         heightFeet: 80,
-        footprintHoles: [
-            [[-0.5, -0.8], [-0.25, -0.8], [-0.25, 0.8], [-0.5, 0.8]],
-            [[0.25, -0.8], [0.5, -0.8], [0.5, 0.8], [0.25, 0.8]],
-        ],
     },
     {
         id: "ec",
