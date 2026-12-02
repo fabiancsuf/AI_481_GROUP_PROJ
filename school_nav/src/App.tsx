@@ -2,11 +2,8 @@ import { useState } from "react";
 import CampusScene from "./components/CampusScene";
 import SearchBar from "./components/SearchBar";
 import { buildings } from "./data/buildings";
-import { START_NODE_ID } from "./data/walkways";
-import { routingNodes } from "./lib/walkwayGraph";
-import { findShortestPath } from "./lib/pathfinding";
-
-const nodeById = new Map(routingNodes.map((node) => [node.id, node]));
+import { QUAD_POSITION } from "./data/walkways";
+import { findGridRoute } from "./lib/gridPathfinding";
 
 function findBuilding(query: string) {
     const normalized = query.trim().toLowerCase();
@@ -31,15 +28,11 @@ function App() {
     const matchedBuilding = hasSearched ? findBuilding(destinationQuery) : undefined;
     const startBuilding = hasSearched ? findBuilding(fromQuery) : undefined;
     const startNotFound = hasSearched && fromQuery.trim() !== "" && !startBuilding;
-    const startNodeId = startBuilding?.id ?? START_NODE_ID;
+    const startPosition = startBuilding?.position ?? QUAD_POSITION;
 
-    const routeNodeIds = matchedBuilding
-        ? findShortestPath(startNodeId, matchedBuilding.id)
+    const route = matchedBuilding
+        ? findGridRoute(startPosition, matchedBuilding.position)
         : null;
-
-    const routePositions = (routeNodeIds ?? [])
-        .map((id) => nodeById.get(id)?.position)
-        .filter((position): position is [number, number] => position !== undefined);
 
     return (
         <div style={{
@@ -69,14 +62,13 @@ function App() {
                                     center instead.
                                 </div>
                             )}
-                            {routeNodeIds && (
-                                routeNodeIds.length > 1 ? (
-                                    <div>Route found: {routeNodeIds.length - 1} leg(s){" "}
-                                        {startBuilding ? `from ${startBuilding.name}.` : "from the campus center."}
-                                    </div>
-                                ) : (
-                                    <div>You're already there!</div>
-                                )
+                            {route ? (
+                                <div>
+                                    Route found: ~{Math.round(route.distanceFeet)} ft{" "}
+                                    {startBuilding ? `from ${startBuilding.name}.` : "from the campus center."}
+                                </div>
+                            ) : (
+                                <div>No walkable route found.</div>
                             )}
                         </div>
                     ) : (
@@ -87,8 +79,9 @@ function App() {
 
             <CampusScene
                 selectedBuildingId={matchedBuilding?.id}
-                routePositions={routePositions}
-                startNodeId={startNodeId}
+                startBuildingId={startBuilding?.id}
+                routePositions={route?.points ?? []}
+                startPosition={startPosition}
             />
 
         </div>

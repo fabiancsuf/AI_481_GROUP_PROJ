@@ -5,7 +5,7 @@ import {
 } from "@react-three/drei" // Importing needed Objects from Scene
 
 import { buildings } from "../data/buildings"
-import { walkwayNodes, START_NODE_ID } from "../data/walkways"
+import { QUAD_POSITION } from "../data/walkways"
 import Building from "./Building"
 import Walkways from "./Walkways"
 import Route from "./Route"
@@ -28,7 +28,7 @@ function Ground()
 	</mesh>
 
 
-		
+
 	);
 
 }
@@ -36,20 +36,17 @@ function Ground()
 
 type CampusSceneProps = {
     selectedBuildingId?: string;
+    startBuildingId?: string;
     routePositions?: [number, number][];
-    startNodeId?: string;
+    startPosition?: [number, number];
 };
-
-const defaultStartNode = walkwayNodes.find((node) => node.id === START_NODE_ID)!;
-const nodeById = new Map(walkwayNodes.map((node) => [node.id, node]));
 
 export default function CampusScene({
     selectedBuildingId,
+    startBuildingId,
     routePositions = [],
-    startNodeId,
+    startPosition = QUAD_POSITION,
 }: CampusSceneProps) {
-
-    const startNode = (startNodeId && nodeById.get(startNodeId)) || defaultStartNode;
 
     return (
 
@@ -78,7 +75,7 @@ export default function CampusScene({
                 <Building
                     key={building.id}
                     building={building}
-                    highlighted={building.id === selectedBuildingId || building.id === startNodeId}
+                    highlighted={building.id === selectedBuildingId || building.id === startBuildingId}
                 />
             ))}
 
@@ -89,7 +86,7 @@ export default function CampusScene({
             <Route positions={routePositions} />
 
             {/* "You are here" marker at the chosen starting point */}
-            <mesh position={[startNode.position[0], 2, startNode.position[1]]}>
+            <mesh position={[startPosition[0], 2, startPosition[1]]}>
                 <sphereGeometry args={[3, 16, 16]} />
                 <meshStandardMaterial color="#00bcd4" />
             </mesh>

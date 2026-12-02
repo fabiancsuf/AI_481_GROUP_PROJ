@@ -1,4 +1,4 @@
-import { routingNodes, routingEdges } from "../lib/walkwayGraph";
+import { tracedPaths } from "../data/tracedPaths";
 
 const PAVEMENT_Y = 0.03;
 const PAVEMENT_WIDTH = 6;
@@ -31,30 +31,25 @@ export function PathSegment({ from, to, y, width, color }: PathSegmentProps) {
     );
 }
 
+// Renders the real, OpenStreetMap-traced sidewalks/paths (see
+// src/data/tracedPaths.ts) as pavement strips, rather than an
+// abstract hand-authored graph.
 function Walkways() {
-
-    const nodeById = new Map(routingNodes.map((node) => [node.id, node]));
 
     return (
         <>
-            {routingEdges.map(([fromId, toId]) => {
-                const from = nodeById.get(fromId);
-                const to = nodeById.get(toId);
-                if (!from || !to) {
-                    return null;
-                }
-
-                return (
+            {tracedPaths.map((line, lineIndex) =>
+                line.slice(0, -1).map((from, segmentIndex) => (
                     <PathSegment
-                        key={`${fromId}-${toId}`}
-                        from={from.position}
-                        to={to.position}
+                        key={`${lineIndex}-${segmentIndex}`}
+                        from={from}
+                        to={line[segmentIndex + 1]}
                         y={PAVEMENT_Y}
                         width={PAVEMENT_WIDTH}
                         color={PAVEMENT_COLOR}
                     />
-                );
-            })}
+                ))
+            )}
         </>
     );
 }
