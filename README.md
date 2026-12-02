@@ -4,5 +4,5 @@
 
 # DEVELOPED BY
 * Fabian Osegueda
-* <NAME>
+* James Nguyen
 * <NAME>
