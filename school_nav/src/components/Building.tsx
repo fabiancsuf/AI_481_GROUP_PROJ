@@ -1,3 +1,4 @@
+import { Billboard, Text } from "@react-three/drei";
 import type { Building as BuildingData } from "../data/buildings";
 
 type BuildingProps = {
@@ -20,10 +21,27 @@ function Building({ building, highlighted }: BuildingProps) {
     const height = building.heightFeet * UNITS_PER_FOOT;
 
     return (
-        <mesh position={[x, height / 2, z]}>
-            <boxGeometry args={[width, height, depth]} />
-            <meshStandardMaterial color={highlighted ? "#ffcc00" : "#00244d"} />
-        </mesh>
+        <group>
+            <mesh position={[x, height / 2, z]}>
+                <boxGeometry args={[width, height, depth]} />
+                <meshStandardMaterial color={highlighted ? "#ffcc00" : "#00244d"} />
+            </mesh>
+
+            {building.abbr && (
+                <Billboard position={[x, height + 10, z]}>
+                    <Text
+                        fontSize={10}
+                        color="white"
+                        outlineWidth={0.6}
+                        outlineColor="#00244d"
+                        anchorX="center"
+                        anchorY="middle"
+                    >
+                        {building.abbr}
+                    </Text>
+                </Billboard>
+            )}
+        </group>
     );
 }
 

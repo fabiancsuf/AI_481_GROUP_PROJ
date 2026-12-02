@@ -1,8 +1,7 @@
 import { Canvas } from "@react-three/fiber" // importing from file Canvas obj
 
 import {
-		OrbitControls,
-		Grid
+		OrbitControls
 } from "@react-three/drei" // Importing needed Objects from Scene
 
 import { buildings } from "../data/buildings"
@@ -23,7 +22,7 @@ function Ground()
 
 	<planeGeometry args = {[2000, 2000]} />
 
-	<meshStandardMaterial color="#808080" />
+	<meshStandardMaterial color="#7c9a5e" />
 
 
 	</mesh>
@@ -32,23 +31,6 @@ function Ground()
 		
 	);
 
-}
-
-
-function CampusGrid() {
-
-    return (
-        <Grid
-            args={[2000, 2000]}
-            position={[0, 0.02, 0]}
-            cellSize={5}
-            cellThickness={0.5}
-            sectionSize={50}
-            sectionThickness={1}
-            fadeDistance={1200}
-            infiniteGrid={false}
-        />
-    );
 }
 
 
@@ -82,8 +64,6 @@ export default function CampusScene({ selectedBuildingId, routePositions = [] }:
 
             {/* Environment */}
             <Ground />
-
-            <CampusGrid />
 
             {/* Buildings */}
             {buildings.map((building) => (

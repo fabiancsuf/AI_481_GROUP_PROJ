@@ -1,10 +1,12 @@
-import { Line } from "@react-three/drei";
+import { PathSegment } from "./Walkways";
 
 type RouteProps = {
     positions: [number, number][];
 };
 
-const ROUTE_Y = 0.08;
+const ROUTE_Y = 0.05;
+const ROUTE_WIDTH = 7;
+const ROUTE_COLOR = "#ff8c00";
 
 function Route({ positions }: RouteProps) {
 
@@ -12,11 +14,20 @@ function Route({ positions }: RouteProps) {
         return null;
     }
 
-    const points: [number, number, number][] = positions.map(
-        ([x, z]) => [x, ROUTE_Y, z]
+    return (
+        <>
+            {positions.slice(0, -1).map((from, index) => (
+                <PathSegment
+                    key={index}
+                    from={from}
+                    to={positions[index + 1]}
+                    y={ROUTE_Y}
+                    width={ROUTE_WIDTH}
+                    color={ROUTE_COLOR}
+                />
+            ))}
+        </>
     );
-
-    return <Line points={points} color="#ff6600" lineWidth={5} />;
 }
 
 export default Route;

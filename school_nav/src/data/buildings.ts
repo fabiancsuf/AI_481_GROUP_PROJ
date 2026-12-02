@@ -1,6 +1,9 @@
 export type Building = {
     id: string;
     name: string;
+    // Official campus-map abbreviation, shown as a floating label on the
+    // building. Omitted for buildings the map doesn't tag with a code.
+    abbr?: string;
     description: string;
     position: [number, number];
     // Real-world footprint in feet: [width (x), depth (z)].
@@ -11,16 +14,17 @@ export type Building = {
 };
 
 // Positions are [x, z] scene units, digitized from the official CSUF
-// campus map (directory codes in parens), relative to the Titan Student
-// Union at the origin. Footprint/height are rough real-world estimates
-// (building outline size on the map, story counts from public sources),
-// since exact architectural drawings aren't available. Parking lots,
-// parking structures, and open fields/courts are intentionally excluded.
+// campus map, relative to the Titan Student Union at the origin.
+// Footprint/height are rough real-world estimates (building outline size
+// on the map, story counts from public sources), since exact
+// architectural drawings aren't available. Parking lots, parking
+// structures, and open fields/courts are intentionally excluded.
 export const buildings: Building[] = [
     {
         id: "tsu",
         name: "Titan Student Union",
-        description: "Student hub with dining, meeting rooms, and event space. (TSU)",
+        abbr: "TSU",
+        description: "Student hub with dining, meeting rooms, and event space.",
         position: [0, 0],
         footprintFeet: [300, 250],
         heightFeet: 40,
@@ -28,7 +32,8 @@ export const buildings: Building[] = [
     {
         id: "library",
         name: "Pollak Library",
-        description: "The university's main library, and the tallest building on campus. (PL)",
+        abbr: "PL",
+        description: "The university's main library, and the tallest building on campus.",
         position: [404, 50],
         footprintFeet: [200, 180],
         heightFeet: 130,
@@ -36,7 +41,8 @@ export const buildings: Building[] = [
     {
         id: "mccarthy",
         name: "McCarthy Hall",
-        description: "Home to the College of Humanities and Social Sciences departments. (MH)",
+        abbr: "MH",
+        description: "Home to the College of Humanities and Social Sciences departments.",
         position: [385, 225],
         footprintFeet: [250, 150],
         heightFeet: 78,
@@ -44,7 +50,8 @@ export const buildings: Building[] = [
     {
         id: "humanities",
         name: "Humanities/Social Sciences",
-        description: "Classrooms and faculty offices for humanities and social science programs. (H)",
+        abbr: "H",
+        description: "Classrooms and faculty offices for humanities and social science programs.",
         position: [551, 140],
         footprintFeet: [160, 120],
         heightFeet: 56,
@@ -52,7 +59,8 @@ export const buildings: Building[] = [
     {
         id: "engineering",
         name: "Engineering",
-        description: "Home to the College of Engineering and Computer Science. (E)",
+        abbr: "E",
+        description: "Home to the College of Engineering and Computer Science.",
         position: [669, -55],
         footprintFeet: [120, 100],
         heightFeet: 80,
@@ -60,7 +68,8 @@ export const buildings: Building[] = [
     {
         id: "cs",
         name: "Computer Science",
-        description: "Computer science classrooms and labs. (CS)",
+        abbr: "CS",
+        description: "Computer science classrooms and labs.",
         position: [694, -40],
         footprintFeet: [110, 90],
         heightFeet: 80,
@@ -68,7 +77,8 @@ export const buildings: Building[] = [
     {
         id: "ec",
         name: "Education-Classroom",
-        description: "General-purpose classrooms and the College of Education. (EC)",
+        abbr: "EC",
+        description: "General-purpose classrooms and the College of Education.",
         position: [538, 50],
         footprintFeet: [150, 120],
         heightFeet: 42,
@@ -76,7 +86,8 @@ export const buildings: Building[] = [
     {
         id: "khs",
         name: "Kinesiology & Health Sciences",
-        description: "Home to Kinesiology and Health Science programs. (KHS)",
+        abbr: "KHS",
+        description: "Home to Kinesiology and Health Science programs.",
         position: [307, -97],
         footprintFeet: [150, 120],
         heightFeet: 42,
@@ -84,7 +95,8 @@ export const buildings: Building[] = [
     {
         id: "titan-gym",
         name: "Titan Gymnasium",
-        description: "Main gymnasium and home of CSUF athletics. (TG)",
+        abbr: "TG",
+        description: "Main gymnasium and home of CSUF athletics.",
         position: [333, -137],
         footprintFeet: [180, 150],
         heightFeet: 45,
@@ -92,7 +104,8 @@ export const buildings: Building[] = [
     {
         id: "src",
         name: "Student Recreation Center",
-        description: "Fitness and recreation facility for students. (SRC)",
+        abbr: "SRC",
+        description: "Fitness and recreation facility for students.",
         position: [102, -142],
         footprintFeet: [160, 130],
         heightFeet: 35,
@@ -100,7 +113,8 @@ export const buildings: Building[] = [
     {
         id: "up",
         name: "University Police",
-        description: "Campus police department. (UP)",
+        abbr: "UP",
+        description: "Campus police department.",
         position: [-85, -163],
         footprintFeet: [70, 50],
         heightFeet: 20,
@@ -108,7 +122,8 @@ export const buildings: Building[] = [
     {
         id: "gah",
         name: "Goheller Alumni House",
-        description: "Home of the CSUF Alumni Association. (GAH)",
+        abbr: "GAH",
+        description: "Home of the CSUF Alumni Association.",
         position: [-99, -75],
         footprintFeet: [70, 60],
         heightFeet: 28,
@@ -116,7 +131,8 @@ export const buildings: Building[] = [
     {
         id: "cy",
         name: "Corporation Yard",
-        description: "Campus facilities and grounds maintenance yard. (CY)",
+        abbr: "CY",
+        description: "Campus facilities and grounds maintenance yard.",
         position: [-71, -260],
         footprintFeet: [120, 90],
         heightFeet: 20,
@@ -124,7 +140,8 @@ export const buildings: Building[] = [
     {
         id: "cc",
         name: "Children's Center",
-        description: "Campus child care and early education center. (CC)",
+        abbr: "CC",
+        description: "Campus child care and early education center.",
         position: [3, -435],
         footprintFeet: [70, 50],
         heightFeet: 20,
@@ -132,7 +149,8 @@ export const buildings: Building[] = [
     {
         id: "p",
         name: "Parking & Transportation Office",
-        description: "Campus parking permits and transportation services. (P)",
+        abbr: "P",
+        description: "Campus parking permits and transportation services.",
         position: [-96, -350],
         footprintFeet: [50, 40],
         heightFeet: 18,
@@ -140,7 +158,8 @@ export const buildings: Building[] = [
     {
         id: "asc",
         name: "Auxiliary Services Center",
-        description: "Administrative offices for campus auxiliary services. (ASC)",
+        abbr: "ASC",
+        description: "Administrative offices for campus auxiliary services.",
         position: [-238, 110],
         footprintFeet: [130, 100],
         heightFeet: 30,
@@ -148,7 +167,8 @@ export const buildings: Building[] = [
     {
         id: "th",
         name: "Titan Hall",
-        description: "Classrooms and offices. (TH)",
+        abbr: "TH",
+        description: "Classrooms and offices.",
         position: [-181, 90],
         footprintFeet: [110, 90],
         heightFeet: 30,
@@ -156,7 +176,8 @@ export const buildings: Building[] = [
     {
         id: "va",
         name: "Visual Arts Center",
-        description: "Studios and galleries for the visual arts programs. (VA)",
+        abbr: "VA",
+        description: "Studios and galleries for the visual arts programs.",
         position: [-47, 100],
         footprintFeet: [160, 120],
         heightFeet: 35,
@@ -164,7 +185,8 @@ export const buildings: Building[] = [
     {
         id: "cpac",
         name: "Clayes Performing Arts Center",
-        description: "Theaters and performance spaces for music, dance, and theatre. (CPAC)",
+        abbr: "CPAC",
+        description: "Theaters and performance spaces for music, dance, and theatre.",
         position: [229, 130],
         footprintFeet: [280, 220],
         heightFeet: 65,
@@ -172,7 +194,8 @@ export const buildings: Building[] = [
     {
         id: "b",
         name: "Bookstore / Titan Shop",
-        description: "Campus bookstore and spirit shop. (B)",
+        abbr: "TB",
+        description: "Campus bookstore and spirit shop.",
         position: [218, -10],
         footprintFeet: [130, 100],
         heightFeet: 25,
@@ -180,7 +203,8 @@ export const buildings: Building[] = [
     {
         id: "gc",
         name: "Greenhouse Complex",
-        description: "Plant science greenhouses. (GC)",
+        abbr: "BGC",
+        description: "Plant science greenhouses.",
         position: [190, 230],
         footprintFeet: [60, 40],
         heightFeet: 15,
@@ -188,7 +212,8 @@ export const buildings: Building[] = [
     {
         id: "dbh",
         name: "Dan Black Hall",
-        description: "Classrooms and faculty offices. (DBH)",
+        abbr: "DBH",
+        description: "Classrooms and faculty offices.",
         position: [314, 285],
         footprintFeet: [140, 110],
         heightFeet: 42,
@@ -196,7 +221,8 @@ export const buildings: Building[] = [
     {
         id: "gh",
         name: "Gordon Hall",
-        description: "Classrooms and faculty offices. (GH)",
+        abbr: "GH",
+        description: "Classrooms and faculty offices.",
         position: [545, 225],
         footprintFeet: [140, 100],
         heightFeet: 42,
@@ -204,7 +230,8 @@ export const buildings: Building[] = [
     {
         id: "lh",
         name: "Langsdorf Hall",
-        description: "Campus administration building. (LH)",
+        abbr: "LH",
+        description: "Campus administration building.",
         position: [487, 293],
         footprintFeet: [160, 120],
         heightFeet: 70,
@@ -212,7 +239,8 @@ export const buildings: Building[] = [
     {
         id: "ad",
         name: "Admissions Office",
-        description: "Undergraduate admissions office. (AD)",
+        abbr: "AD",
+        description: "Undergraduate admissions office.",
         position: [544, 303],
         footprintFeet: [60, 40],
         heightFeet: 20,
@@ -220,7 +248,8 @@ export const buildings: Building[] = [
     {
         id: "sgmh",
         name: "Steven G. Mihaylo Hall",
-        description: "Home to the College of Business and Economics. (SGMH)",
+        abbr: "SGMH",
+        description: "Home to the College of Business and Economics.",
         position: [605, 333],
         footprintFeet: [200, 150],
         heightFeet: 75,
@@ -228,7 +257,8 @@ export const buildings: Building[] = [
     {
         id: "mc",
         name: "Modular Complex",
-        description: "Modular classroom and office buildings. (MC)",
+        abbr: "MC",
+        description: "Modular classroom and office buildings.",
         position: [367, 333],
         footprintFeet: [90, 60],
         heightFeet: 15,
@@ -236,7 +266,8 @@ export const buildings: Building[] = [
     {
         id: "shcc",
         name: "Student Health & Counseling Center",
-        description: "Campus health and counseling services. (SHCC)",
+        abbr: "SHCC",
+        description: "Campus health and counseling services.",
         position: [552, -127],
         footprintFeet: [120, 90],
         heightFeet: 30,
@@ -244,7 +275,8 @@ export const buildings: Building[] = [
     {
         id: "rgc",
         name: "Ruby Gerontology Center",
-        description: "Center for gerontology research and programs. (RGC)",
+        abbr: "RGC",
+        description: "Center for gerontology research and programs.",
         position: [640, -135],
         footprintFeet: [90, 70],
         heightFeet: 25,
@@ -252,7 +284,8 @@ export const buildings: Building[] = [
     {
         id: "gas",
         name: "Gastronome",
-        description: "Campus dining hall. (GAS)",
+        abbr: "GAS",
+        description: "Campus dining hall.",
         position: [803, -147],
         footprintFeet: [150, 100],
         heightFeet: 25,
@@ -260,7 +293,8 @@ export const buildings: Building[] = [
     {
         id: "rh",
         name: "Residence Halls",
-        description: "On-campus student housing. (RH)",
+        abbr: "RH",
+        description: "On-campus student housing.",
         position: [810, -225],
         footprintFeet: [400, 300],
         heightFeet: 45,
@@ -268,7 +302,8 @@ export const buildings: Building[] = [
     {
         id: "ts",
         name: "Titan Stadium",
-        description: "CSUF's football and track stadium. (TS)",
+        abbr: "TS",
+        description: "CSUF's football and track stadium.",
         position: [218, -523],
         footprintFeet: [300, 60],
         heightFeet: 35,
@@ -276,7 +311,8 @@ export const buildings: Building[] = [
     {
         id: "tsc",
         name: "Titan Sports Complex",
-        description: "Athletics support facility within the arboretum grounds. (TSC)",
+        abbr: "TSC",
+        description: "Athletics support facility within the arboretum grounds.",
         position: [371, -430],
         footprintFeet: [60, 50],
         heightFeet: 20,
@@ -292,7 +328,8 @@ export const buildings: Building[] = [
     {
         id: "t",
         name: "Titan House",
-        description: "Small campus facility near the residence halls. (T)",
+        abbr: "T",
+        description: "Small campus facility near the residence halls.",
         position: [569, -225],
         footprintFeet: [50, 40],
         heightFeet: 20,
@@ -300,7 +337,8 @@ export const buildings: Building[] = [
     {
         id: "ms",
         name: "Military Science",
-        description: "Military Science department offices. (MS)",
+        abbr: "MS",
+        description: "Military Science department offices.",
         position: [577, -245],
         footprintFeet: [50, 40],
         heightFeet: 20,
@@ -308,7 +346,7 @@ export const buildings: Building[] = [
     {
         id: "marriott",
         name: "Fullerton Marriott",
-        description: "Hotel on the edge of campus. (Fullerton Marriott)",
+        description: "Hotel on the edge of campus.",
         position: [810, 303],
         footprintFeet: [160, 120],
         heightFeet: 65,
@@ -316,7 +354,8 @@ export const buildings: Building[] = [
     {
         id: "college-park",
         name: "College Park",
-        description: "University-affiliated housing south of the main campus. (CP)",
+        abbr: "CP",
+        description: "University-affiliated housing south of the main campus.",
         position: [619, 477],
         footprintFeet: [200, 150],
         heightFeet: 35,
@@ -324,7 +363,8 @@ export const buildings: Building[] = [
     {
         id: "cj",
         name: "Carl's Jr.",
-        description: "Fast food on campus. (CJ)",
+        abbr: "CJ",
+        description: "Fast food on campus.",
         position: [609, 230],
         footprintFeet: [30, 30],
         heightFeet: 15,
