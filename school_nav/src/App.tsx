@@ -2,6 +2,10 @@ import { useState } from "react";
 import CampusScene from "./components/CampusScene";
 import SearchBar from "./components/SearchBar";
 import { buildings } from "./data/buildings";
+import { walkwayNodes, START_NODE_ID } from "./data/walkways";
+import { findShortestPath } from "./lib/pathfinding";
+
+const nodeById = new Map(walkwayNodes.map((node) => [node.id, node]));
 
 function findBuilding(query: string) {
     const normalized = query.trim().toLowerCase();
@@ -22,6 +26,14 @@ function App() {
     }
 
     const matchedBuilding = hasSearched ? findBuilding(searchedName) : undefined;
+
+    const routeNodeIds = matchedBuilding
+        ? findShortestPath(START_NODE_ID, matchedBuilding.id)
+        : null;
+
+    const routePositions = (routeNodeIds ?? [])
+        .map((id) => nodeById.get(id)?.position)
+        .filter((position): position is [number, number] => position !== undefined);
 
     return (
         <div style={{
@@ -45,6 +57,9 @@ function App() {
                         <div>
                             <strong>{matchedBuilding.name}</strong>
                             <div>{matchedBuilding.description}</div>
+                            {routeNodeIds && (
+                                <div>Route found: {routeNodeIds.length - 1} leg(s) from your location.</div>
+                            )}
                         </div>
                     ) : (
                         <div>No building named "{searchedName}" was found</div>
@@ -52,7 +67,10 @@ function App() {
                 )}
             </div>
 
-            <CampusScene selectedBuildingId={matchedBuilding?.id} />
+            <CampusScene
+                selectedBuildingId={matchedBuilding?.id}
+                routePositions={routePositions}
+            />
 
         </div>
     );

@@ -6,7 +6,10 @@ import {
 } from "@react-three/drei" // Importing needed Objects from Scene
 
 import { buildings } from "../data/buildings"
+import { walkwayNodes, START_NODE_ID } from "../data/walkways"
 import Building from "./Building"
+import Walkways from "./Walkways"
+import Route from "./Route"
 
 
 function Ground()
@@ -51,18 +54,21 @@ function CampusGrid() {
 
 type CampusSceneProps = {
     selectedBuildingId?: string;
+    routePositions?: [number, number][];
 };
 
-export default function CampusScene({ selectedBuildingId }: CampusSceneProps) {
+const startNode = walkwayNodes.find((node) => node.id === START_NODE_ID)!;
+
+export default function CampusScene({ selectedBuildingId, routePositions = [] }: CampusSceneProps) {
 
     return (
 
         <Canvas
             camera={{
-                position: [50, 50, 50],
+                position: [250, 250, 250],
                 fov: 50,
                 near: 0.1,
-                far: 1000
+                far: 1500
             }}
         >
 
@@ -87,6 +93,18 @@ export default function CampusScene({ selectedBuildingId }: CampusSceneProps) {
                     highlighted={building.id === selectedBuildingId}
                 />
             ))}
+
+            {/* Walkways */}
+            <Walkways />
+
+            {/* Route to the searched building */}
+            <Route positions={routePositions} />
+
+            {/* "You are here" marker at the central quad */}
+            <mesh position={[startNode.position[0], 2, startNode.position[1]]}>
+                <sphereGeometry args={[3, 16, 16]} />
+                <meshStandardMaterial color="#00bcd4" />
+            </mesh>
 
             {/* Coordinate Axes */}
             <axesHelper args={[50]} />

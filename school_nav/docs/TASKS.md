@@ -65,6 +65,7 @@ Each task lists the requirement IDs it covers (see [REQUIREMENTS.md](REQUIREMENT
 ### T4-1: Decide on the map library
 - **Background:** `maplibre-gl` is installed but nothing uses it. The project currently uses only the 3D scene.
 - **Decision needed:** Either use `maplibre-gl` for a 2D map view, or remove it from `package.json` so the project doesn't carry unused dependencies (NFR-6). Discuss with the team and record the choice in this file.
+- **Decision (2026-12-02):** Removed `maplibre-gl` from `package.json`. The 3D scene already shows buildings and will show the route (T4-2), so a second, separate 2D map view would duplicate that without adding a requirement it covers. Revisit if the team wants a minimap or a 2D fallback view later.
 
 ### T4-2: Draw a route
 - **Fix:** Define walkable points (paths between buildings) in the data file. Given a start and a destination, find the shortest path through them, and draw it as a line in the scene.
