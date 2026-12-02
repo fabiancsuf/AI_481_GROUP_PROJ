@@ -42,6 +42,7 @@ function Building({ building, highlighted }: BuildingProps) {
     const halfWidth = (footprintWidth * UNITS_PER_FOOT) / 2;
     const halfDepth = (footprintDepth * UNITS_PER_FOOT) / 2;
     const height = building.heightFeet * UNITS_PER_FOOT;
+    const color = highlighted ? "#ffcc00" : "#00244d";
 
     const geometry = useMemo(() => {
         const outline = building.footprintShape ?? DEFAULT_SHAPE;
@@ -54,28 +55,49 @@ function Building({ building, highlighted }: BuildingProps) {
         return new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
     }, [building.footprintShape, building.footprintHoles, halfWidth, halfDepth, height]);
 
-    const color = highlighted ? "#ffcc00" : "#00244d";
+    const label = building.abbr && (
+        <Billboard position={[x, height + 10, z]}>
+            <Text
+                fontSize={10}
+                color="white"
+                outlineWidth={0.6}
+                outlineColor="#00244d"
+                anchorX="center"
+                anchorY="middle"
+            >
+                {building.abbr}
+            </Text>
+        </Billboard>
+    );
+
+    if (building.subFootprints) {
+        return (
+            <group>
+                {building.subFootprints.map((sub, index) => {
+                    const subWidth = sub.sizeFeet[0] * UNITS_PER_FOOT;
+                    const subDepth = sub.sizeFeet[1] * UNITS_PER_FOOT;
+                    const subHeight = (sub.heightFeet ?? building.heightFeet) * UNITS_PER_FOOT;
+                    const subX = x + sub.offsetFeet[0] * UNITS_PER_FOOT;
+                    const subZ = z + sub.offsetFeet[1] * UNITS_PER_FOOT;
+
+                    return (
+                        <mesh key={index} position={[subX, subHeight / 2, subZ]}>
+                            <boxGeometry args={[subWidth, subHeight, subDepth]} />
+                            <meshStandardMaterial color={color} />
+                        </mesh>
+                    );
+                })}
+                {label}
+            </group>
+        );
+    }
 
     return (
         <group>
             <mesh position={[x, 0, z]} rotation={[-Math.PI / 2, 0, 0]} geometry={geometry}>
                 <meshStandardMaterial color={color} />
             </mesh>
-
-            {building.abbr && (
-                <Billboard position={[x, height + 10, z]}>
-                    <Text
-                        fontSize={10}
-                        color="white"
-                        outlineWidth={0.6}
-                        outlineColor="#00244d"
-                        anchorX="center"
-                        anchorY="middle"
-                    >
-                        {building.abbr}
-                    </Text>
-                </Billboard>
-            )}
+            {label}
         </group>
     );
 }

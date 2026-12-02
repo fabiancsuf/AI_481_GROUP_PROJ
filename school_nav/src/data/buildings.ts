@@ -23,6 +23,16 @@ export type Building = {
     // buildings with a gap through the footprint (e.g. twin classroom
     // wings joined by end bridges).
     footprintHoles?: [number, number][][];
+    // For an id that's really a loose cluster of several separate small
+    // structures (a yard, a modular complex, a dorm cluster), rather
+    // than one contiguous footprint: each entry is its own plain box,
+    // offset from `position` in feet. When present, this replaces the
+    // single footprintShape/footprintHoles rendering entirely.
+    subFootprints?: {
+        offsetFeet: [number, number];
+        sizeFeet: [number, number];
+        heightFeet?: number;
+    }[];
 };
 
 // Positions are [x, z] scene units, digitized from the official CSUF
@@ -53,6 +63,11 @@ export const buildings: Building[] = [
         position: [404, 50],
         footprintFeet: [200, 180],
         heightFeet: 130,
+        // "Library North," the 1996 four-floor addition, extends out
+        // from one corner of the original building per the map.
+        footprintShape: [
+            [-1, -1], [0.5, -1], [0.5, -0.3], [1, -0.3], [1, 1], [-1, 1],
+        ],
     },
     {
         id: "mccarthy",
@@ -78,20 +93,27 @@ export const buildings: Building[] = [
         abbr: "E",
         description: "Home to the College of Engineering and Computer Science.",
         position: [669, -55],
-        footprintFeet: [120, 100],
+        footprintFeet: [160, 100],
         heightFeet: 80,
-        // Twin classroom wings joined by end bridges, per the map.
-        footprintHoles: [[[-0.35, -0.8], [0.35, -0.8], [0.35, 0.8], [-0.35, 0.8]]],
+        // Three parallel classroom wings (a wing flanking each side of
+        // the middle one) joined by end bridges, per the map.
+        footprintHoles: [
+            [[-0.5, -0.8], [-0.25, -0.8], [-0.25, 0.8], [-0.5, 0.8]],
+            [[0.25, -0.8], [0.5, -0.8], [0.5, 0.8], [0.25, 0.8]],
+        ],
     },
     {
         id: "cs",
         name: "Computer Science",
         abbr: "CS",
         description: "Computer science classrooms and labs.",
-        position: [715, -55],
-        footprintFeet: [110, 90],
+        position: [735, -55],
+        footprintFeet: [150, 90],
         heightFeet: 80,
-        footprintHoles: [[[-0.35, -0.8], [0.35, -0.8], [0.35, 0.8], [-0.35, 0.8]]],
+        footprintHoles: [
+            [[-0.5, -0.8], [-0.25, -0.8], [-0.25, 0.8], [-0.5, 0.8]],
+            [[0.25, -0.8], [0.5, -0.8], [0.5, 0.8], [0.25, 0.8]],
+        ],
     },
     {
         id: "ec",
@@ -123,6 +145,10 @@ export const buildings: Building[] = [
         position: [333, -137],
         footprintFeet: [180, 150],
         heightFeet: 45,
+        // Stepped corner where it meets KHS, per the map.
+        footprintShape: [
+            [-1, -0.3], [-0.3, -0.3], [-0.3, -1], [1, -1], [1, 1], [-1, 1],
+        ],
     },
     {
         id: "src",
@@ -150,6 +176,10 @@ export const buildings: Building[] = [
         position: [-99, -75],
         footprintFeet: [70, 60],
         heightFeet: 28,
+        // One chamfered corner, consistent with its historic-house look.
+        footprintShape: [
+            [-1, -0.5], [-0.3, -1], [1, -1], [1, 1], [-1, 1],
+        ],
     },
     {
         id: "cy",
@@ -159,6 +189,14 @@ export const buildings: Building[] = [
         position: [-71, -260],
         footprintFeet: [120, 90],
         heightFeet: 20,
+        // A yard of several small separate maintenance buildings, not
+        // one contiguous structure, per the map.
+        subFootprints: [
+            { offsetFeet: [-35, -20], sizeFeet: [40, 30] },
+            { offsetFeet: [10, -25], sizeFeet: [35, 25] },
+            { offsetFeet: [40, 10], sizeFeet: [30, 40] },
+            { offsetFeet: [-20, 25], sizeFeet: [45, 20] },
+        ],
     },
     {
         id: "cc",
@@ -207,9 +245,13 @@ export const buildings: Building[] = [
         position: [-47, 100],
         footprintFeet: [160, 120],
         heightFeet: 35,
-        // L-shaped cluster with a wing on the east side, per the map.
-        footprintShape: [
-            [-1, -1], [0.3, -1], [0.3, 0.2], [1, 0.2], [1, 1], [-1, 1],
+        // The Visual Arts Complex is really a row of several separate
+        // buildings (its own sculpture-map lists A, B, C, D, etc.), not
+        // one contiguous footprint.
+        subFootprints: [
+            { offsetFeet: [-55, -20], sizeFeet: [50, 60] },
+            { offsetFeet: [0, 10], sizeFeet: [60, 50] },
+            { offsetFeet: [55, -10], sizeFeet: [45, 70] },
         ],
     },
     {
@@ -235,6 +277,9 @@ export const buildings: Building[] = [
         position: [218, -10],
         footprintFeet: [130, 100],
         heightFeet: 25,
+        footprintShape: [
+            [-1, -1], [1, -1], [1, 1], [0.3, 1], [0.3, 0.5], [-1, 0.5],
+        ],
     },
     {
         id: "gc",
@@ -278,6 +323,10 @@ export const buildings: Building[] = [
         position: [487, 293],
         footprintFeet: [160, 120],
         heightFeet: 70,
+        // Cut on the plaza-facing side, where the fountain plaza meets it.
+        footprintShape: [
+            [-1, -1], [1, -1], [1, 1], [0.2, 1], [0.2, 0.3], [-1, 0.3],
+        ],
     },
     {
         id: "ad",
@@ -319,6 +368,11 @@ export const buildings: Building[] = [
         position: [367, 333],
         footprintFeet: [90, 60],
         heightFeet: 15,
+        // Separate modular/trailer units side by side, not one building.
+        subFootprints: [
+            { offsetFeet: [-20, 0], sizeFeet: [35, 40] },
+            { offsetFeet: [20, 0], sizeFeet: [35, 40] },
+        ],
     },
     {
         id: "shcc",
@@ -328,6 +382,9 @@ export const buildings: Building[] = [
         position: [552, -127],
         footprintFeet: [120, 90],
         heightFeet: 30,
+        footprintShape: [
+            [-1, -1], [1, -1], [1, 1], [-0.3, 1], [-0.3, 0.4], [-1, 0.4],
+        ],
     },
     {
         id: "rgc",
@@ -337,6 +394,9 @@ export const buildings: Building[] = [
         position: [640, -135],
         footprintFeet: [90, 70],
         heightFeet: 25,
+        footprintShape: [
+            [-1, -1], [1, -1], [1, 0.3], [0.3, 0.3], [0.3, 1], [-1, 1],
+        ],
     },
     {
         id: "gas",
@@ -360,6 +420,16 @@ export const buildings: Building[] = [
         position: [810, -225],
         footprintFeet: [400, 300],
         heightFeet: 45,
+        // Several separate dorm buildings in a loose grid, per the map,
+        // not one contiguous structure.
+        subFootprints: [
+            { offsetFeet: [-120, -80], sizeFeet: [90, 70] },
+            { offsetFeet: [-20, -100], sizeFeet: [80, 60] },
+            { offsetFeet: [90, -70], sizeFeet: [85, 65] },
+            { offsetFeet: [-100, 60], sizeFeet: [100, 70] },
+            { offsetFeet: [10, 90], sizeFeet: [90, 60] },
+            { offsetFeet: [110, 50], sizeFeet: [95, 75] },
+        ],
     },
     {
         id: "ts",
@@ -369,6 +439,11 @@ export const buildings: Building[] = [
         position: [218, -523],
         footprintFeet: [300, 60],
         heightFeet: 35,
+        // Rounded stadium bowl, not a plain rectangle.
+        footprintShape: [
+            [-1, -0.5], [-0.6, -1], [0.6, -1], [1, -0.5],
+            [1, 0.5], [0.6, 1], [-0.6, 1], [-1, 0.5],
+        ],
     },
     {
         id: "tsc",
@@ -424,6 +499,11 @@ export const buildings: Building[] = [
         position: [619, 477],
         footprintFeet: [200, 150],
         heightFeet: 35,
+        // Rounded tower footprint, per its depiction on campus renderings.
+        footprintShape: [
+            [-0.7, -1], [0.7, -1], [1, -0.7], [1, 0.7],
+            [0.7, 1], [-0.7, 1], [-1, 0.7], [-1, -0.7],
+        ],
     },
     {
         id: "cj",
