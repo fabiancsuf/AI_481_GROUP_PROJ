@@ -21,7 +21,7 @@ function Ground()
 		position = {[0, 0, 0]}
 	>
 
-	<planeGeometry args = {[500, 500]} />
+	<planeGeometry args = {[2000, 2000]} />
 
 	<meshStandardMaterial color="#808080" />
 
@@ -39,13 +39,13 @@ function CampusGrid() {
 
     return (
         <Grid
-            args={[500, 500]}
+            args={[2000, 2000]}
             position={[0, 0.02, 0]}
-            cellSize={1}
+            cellSize={5}
             cellThickness={0.5}
-            sectionSize={10}
+            sectionSize={50}
             sectionThickness={1}
-            fadeDistance={300}
+            fadeDistance={1200}
             infiniteGrid={false}
         />
     );
@@ -65,10 +65,10 @@ export default function CampusScene({ selectedBuildingId, routePositions = [] }:
 
         <Canvas
             camera={{
-                position: [250, 250, 250],
+                position: [700, 700, 700],
                 fov: 50,
                 near: 0.1,
-                far: 1500
+                far: 3000
             }}
         >
 
@@ -107,7 +107,7 @@ export default function CampusScene({ selectedBuildingId, routePositions = [] }:
             </mesh>
 
             {/* Coordinate Axes */}
-            <axesHelper args={[50]} />
+            <axesHelper args={[100]} />
 
             {/* Camera Controls */}
             <OrbitControls
