@@ -11,12 +11,14 @@ const LABEL_HEIGHT = 10;
 
 const CATEGORY_COLOR: Record<CampusFeatureCategory, string> = {
     "parking-structure": "#9a9aa3",
+    "parking-lot": "#8a877e",
     field: "#4f7a3a",
     court: "#5b7a96",
 };
 
 const CATEGORY_OUTLINE: Record<CampusFeatureCategory, string> = {
     "parking-structure": "#55555c",
+    "parking-lot": "#4a473f",
     field: "#2e4a22",
     court: "#2f4458",
 };
