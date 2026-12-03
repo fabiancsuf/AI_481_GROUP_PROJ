@@ -1,6 +1,7 @@
 import { useState } from "react";
 import CampusScene from "./components/CampusScene";
 import SearchBar from "./components/SearchBar";
+import LocationLegend from "./components/LocationLegend";
 import { buildings } from "./data/buildings";
 import { QUAD_POSITION } from "./data/walkways";
 import { findGridRoute } from "./lib/gridPathfinding";
@@ -55,7 +56,6 @@ function App() {
                     matchedBuilding ? (
                         <div>
                             <strong>{matchedBuilding.name}</strong>
-                            <div>{matchedBuilding.description}</div>
                             {startNotFound && (
                                 <div>
                                     Starting point "{fromQuery}" not found — routing from the campus
@@ -75,6 +75,15 @@ function App() {
                         <div>No building named "{destinationQuery}" was found</div>
                     )
                 )}
+            </div>
+
+            <div style={{
+                position: "absolute",
+                top: 20,
+                right: 20,
+                zIndex: 1
+            }}>
+                <LocationLegend />
             </div>
 
             <CampusScene

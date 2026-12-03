@@ -1,6 +1,7 @@
 import { buildings } from "../data/buildings";
 import { tracedPaths } from "../data/tracedPaths";
 import { buildingPerimeterPaths } from "./buildingPerimeter";
+import { offsetPolygon } from "./polygonOffset";
 import { UNITS_PER_FOOT } from "./scale";
 
 // Grid resolution: each cell is this many scene units (~18 ft) across.
@@ -31,9 +32,33 @@ export type WalkabilityGrid = {
 };
 
 type AABB = { minX: number; maxX: number; minZ: number; maxZ: number };
+// A building's unwalkable zone: an AABB for a plain rectangular
+// footprint, or that same AABB (for a cheap reject test) plus the
+// building's own outline -- clearance-expanded -- for a shaped one, so a
+// notch or chamfer reads as open ground rather than unwalkable building.
+type Obstacle = AABB & { polygon?: [number, number][] };
 
-function buildingObstacles(): AABB[] {
-    const boxes: AABB[] = [];
+function boundsOf(polygon: [number, number][]): AABB {
+    const xs = polygon.map((p) => p[0]);
+    const zs = polygon.map((p) => p[1]);
+    return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+}
+
+function pointInPolygon(x: number, z: number, polygon: [number, number][]): boolean {
+    let inside = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        const [xi, zi] = polygon[i];
+        const [xj, zj] = polygon[j];
+        const crosses = zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi;
+        if (crosses) {
+            inside = !inside;
+        }
+    }
+    return inside;
+}
+
+function buildingObstacles(): Obstacle[] {
+    const obstacles: Obstacle[] = [];
     for (const building of buildings) {
         if (building.subFootprints) {
             for (const sub of building.subFootprints) {
@@ -41,21 +66,35 @@ function buildingObstacles(): AABB[] {
                 const halfD = (sub.sizeFeet[1] * UNITS_PER_FOOT) / 2 + BUILDING_CLEARANCE;
                 const x = building.position[0] + sub.offsetFeet[0] * UNITS_PER_FOOT;
                 const z = building.position[1] + sub.offsetFeet[1] * UNITS_PER_FOOT;
-                boxes.push({ minX: x - halfW, maxX: x + halfW, minZ: z - halfD, maxZ: z + halfD });
+                obstacles.push({ minX: x - halfW, maxX: x + halfW, minZ: z - halfD, maxZ: z + halfD });
             }
+            continue;
+        }
+        if (building.footprintShape) {
+            const halfW = (building.footprintFeet[0] * UNITS_PER_FOOT) / 2;
+            const halfD = (building.footprintFeet[1] * UNITS_PER_FOOT) / 2;
+            const [x, z] = building.position;
+            const outline = building.footprintShape.map(
+                ([fx, fz]) => [x + fx * halfW, z + fz * halfD] as [number, number]
+            );
+            const polygon = offsetPolygon(outline, BUILDING_CLEARANCE);
+            obstacles.push({ ...boundsOf(polygon), polygon });
             continue;
         }
         const halfW = (building.footprintFeet[0] * UNITS_PER_FOOT) / 2 + BUILDING_CLEARANCE;
         const halfD = (building.footprintFeet[1] * UNITS_PER_FOOT) / 2 + BUILDING_CLEARANCE;
         const [x, z] = building.position;
-        boxes.push({ minX: x - halfW, maxX: x + halfW, minZ: z - halfD, maxZ: z + halfD });
+        obstacles.push({ minX: x - halfW, maxX: x + halfW, minZ: z - halfD, maxZ: z + halfD });
     }
-    return boxes;
+    return obstacles;
 }
 
-function pointInsideAnyBox(x: number, z: number, boxes: AABB[]): boolean {
-    for (const box of boxes) {
-        if (x >= box.minX && x <= box.maxX && z >= box.minZ && z <= box.maxZ) {
+function pointInsideAnyBox(x: number, z: number, obstacles: Obstacle[]): boolean {
+    for (const obstacle of obstacles) {
+        if (x < obstacle.minX || x > obstacle.maxX || z < obstacle.minZ || z > obstacle.maxZ) {
+            continue;
+        }
+        if (!obstacle.polygon || pointInPolygon(x, z, obstacle.polygon)) {
             return true;
         }
     }
