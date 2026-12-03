@@ -64,17 +64,48 @@ export const buildings: Building[] = [
         heightFeet: 25,
     },
     {
+        id: "tsu-games-center",
+        name: "TSU Games Center",
+        description: "Bowling, billiards, and arcade games (formerly Titan Bowl), next to the Titan Student Union.",
+        // Approximate: traced from a satellite/aerial screenshot, not
+        // surveyed data -- no OSM footprint exists for this building.
+        position: [95, 10],
+        footprintFeet: [150, 130],
+        heightFeet: 22,
+    },
+    {
+        id: "becker-amphitheater",
+        name: "Becker Amphitheater",
+        description: "Outdoor amphitheater and event space in the TSU plaza.",
+        // Approximate: traced from a satellite/aerial screenshot, not
+        // surveyed data -- OSM only has a point location for this one,
+        // not a footprint. Modeled as a short round platform/curb.
+        position: [170, 55],
+        footprintFeet: [90, 90],
+        heightFeet: 3,
+        footprintShape: [
+            [1, 0], [0.924, 0.383], [0.707, 0.707], [0.383, 0.924],
+            [0, 1], [-0.383, 0.924], [-0.707, 0.707], [-0.924, 0.383],
+            [-1, 0], [-0.924, -0.383], [-0.707, -0.707], [-0.383, -0.924],
+            [0, -1], [0.383, -0.924], [0.707, -0.707], [0.924, -0.383],
+        ],
+    },
+    {
         id: "library",
         name: "Pollak Library",
         abbr: "PL",
         description: "The university's main library, and the tallest building on campus.",
-        position: [404, 50],
-        footprintFeet: [200, 180],
+        // Footprint traced from OpenStreetMap (includes the "Library
+        // North" 1996 addition and connecting wings).
+        position: [406, 29],
+        footprintFeet: [252, 400],
         heightFeet: 130,
-        // "Library North," the 1996 four-floor addition, extends out
-        // from one corner of the original building per the map.
         footprintShape: [
-            [-1, -1], [0.5, -1], [0.5, -0.3], [1, -0.3], [1, 1], [-1, 1],
+            [-0.841, -0.38], [-0.74, -0.446], [-0.71, -0.534], [-0.743, -0.62], [-0.844, -0.678],
+            [-0.85, -0.758], [-0.829, -0.939], [-0.628, -0.973], [-0.326, -1], [-0.071, -0.994],
+            [0.178, -0.962], [0.459, -0.91], [0.694, -0.902], [0.905, -0.921], [0.875, -0.379],
+            [0.76, -0.352], [0.732, -0.299], [0.776, -0.245], [0.888, -0.219], [0.873, -0.082],
+            [0.859, 0.319], [1, 0.323], [0.97, 1], [-1, 0.985], [-0.973, 0.308], [-0.862, 0.31],
         ],
     },
     {
@@ -126,9 +157,14 @@ export const buildings: Building[] = [
         name: "Education-Classroom",
         abbr: "EC",
         description: "General-purpose classrooms and the College of Education.",
-        position: [538, 50],
-        footprintFeet: [150, 120],
-        heightFeet: 42,
+        // Footprint traced from OpenStreetMap; height from its 6-level tag.
+        position: [546, 44],
+        footprintFeet: [236, 172],
+        heightFeet: 78,
+        footprintShape: [
+            [-1, 0.982], [0.316, 1], [0.318, 0.904], [0.985, 0.913], [1, -0.079],
+            [0.012, -0.092], [0.025, -0.988], [-0.851, -1], [-0.867, 0.009], [-0.985, 0.008],
+        ],
     },
     {
         id: "khs",
@@ -161,9 +197,15 @@ export const buildings: Building[] = [
         name: "Student Recreation Center",
         abbr: "SRC",
         description: "Fitness and recreation facility for students.",
-        position: [102, -142],
-        footprintFeet: [160, 130],
+        // Footprint traced from OpenStreetMap.
+        position: [111, -137],
+        footprintFeet: [298, 301],
         heightFeet: 35,
+        footprintShape: [
+            [0.978, 0.148], [1, -0.895], [0.064, -0.909], [-0.025, -0.91], [-0.025, -0.986],
+            [-0.968, -1], [-1, 1], [-0.851, 1], [-0.845, 0.733], [-0.063, 0.743],
+            [-0.053, 0.521], [0.965, 0.528], [0.971, 0.36],
+        ],
     },
     {
         id: "shipping-receiving",
@@ -281,14 +323,21 @@ export const buildings: Building[] = [
         name: "Clayes Performing Arts Center",
         abbr: "CPAC",
         description: "Theaters and performance spaces for music, dance, and theatre.",
-        position: [229, 130],
-        footprintFeet: [280, 220],
+        // Footprint traced from OpenStreetMap: the Meng Concert Hall,
+        // Hallberg Theatre, and Young Theatre wings in a connected row.
+        position: [234, 130],
+        footprintFeet: [685, 310],
         heightFeet: 65,
-        // Large rounded/organic footprint, approximated as a chamfered
-        // octagon rather than a plain rectangle.
         footprintShape: [
-            [-0.6, -1], [0.6, -1], [1, -0.6], [1, 0.5], [0.5, 1],
-            [-0.5, 1], [-1, 0.5], [-1, -0.5],
+            [-0.736, -1], [-0.733, -0.827], [-0.778, -0.406], [-0.961, 0.085], [-0.997, 0.228],
+            [-1, 0.292], [-0.998, 0.381], [-0.986, 0.48], [-0.922, 0.48], [-0.922, 0.84],
+            [-0.606, 0.84], [-0.604, 0.867], [-0.482, 0.87], [-0.482, 0.907], [-0.316, 0.91],
+            [-0.269, 0.916], [-0.268, 0.888], [-0.203, 0.89], [-0.202, 0.791], [-0.016, 0.8],
+            [-0.016, 0.947], [0.153, 0.952], [0.155, 0.994], [0.277, 0.996], [0.312, 0.996],
+            [0.416, 1], [0.453, 0.996], [0.459, 0.868], [0.615, 0.867], [0.628, 0.865],
+            [0.74, 0.868], [0.747, 0.192], [0.99, 0.201], [1, -0.74], [0.754, -0.746],
+            [0.754, -0.805], [-0.018, -0.824], [-0.02, -0.701], [-0.075, -0.702], [-0.074, -0.732],
+            [-0.399, -0.741], [-0.402, -0.828], [-0.432, -0.829], [-0.435, -0.995],
         ],
     },
     {
