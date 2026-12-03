@@ -33,6 +33,17 @@ export type Building = {
         sizeFeet: [number, number];
         heightFeet?: number;
     }[];
+    // For a building that's genuinely several disjoint, non-rectangular
+    // wings (not one contiguous footprint, and not plain boxes like
+    // subFootprints): each part is its own extruded polygon given in
+    // absolute scene coordinates (unlike footprintShape's fractional
+    // ones, since these wings aren't simple fractions of one bounding
+    // box). When present, this replaces footprintShape/subFootprints
+    // entirely.
+    parts?: {
+        points: [number, number][];
+        heightFeet?: number;
+    }[];
 };
 
 // Positions are [x, z] scene units, digitized from the official CSUF
@@ -131,16 +142,18 @@ export const buildings: Building[] = [
         name: "Engineering",
         abbr: "E",
         description: "Home to the College of Engineering and Computer Science.",
+        // Footprint traced from OpenStreetMap: the 5-story "Engineering"
+        // main building plus its four wings around a central courtyard,
+        // traced as separate structures, not one contiguous footprint.
         position: [714, -50],
-        footprintFeet: [350, 295],
-        heightFeet: 80,
-        // Four separate wing buildings around a central courtyard, traced
-        // from OpenStreetMap/aerial imagery, not one contiguous structure.
-        subFootprints: [
-            { offsetFeet: [-90, -117], sizeFeet: [152, 58] },
-            { offsetFeet: [96, -114], sizeFeet: [153, 59] },
-            { offsetFeet: [90, 117], sizeFeet: [152, 59] },
-            { offsetFeet: [-99, 117], sizeFeet: [151, 61] },
+        footprintFeet: [345, 293],
+        heightFeet: 40,
+        parts: [
+            { points: [[668.5, -70.9], [667, -30.1], [696.5, -29.5], [697.9, -70.4]], heightFeet: 65 },
+            { points: [[658.3, -98.4], [658.1, -79.5], [708.7, -79.2], [708.9, -98.1]] },
+            { points: [[720.4, -97.8], [720.2, -78.5], [770.8, -78.3], [771.1, -97.6]] },
+            { points: [[719.2, -20.4], [718.9, -1.3], [769.2, -0.9], [769.6, -20]] },
+            { points: [[706.6, -20.6], [705.9, -1.3], [656.2, -2.2], [656.9, -21.5]] },
         ],
     },
     {
@@ -422,13 +435,35 @@ export const buildings: Building[] = [
         name: "Steven G. Mihaylo Hall",
         abbr: "SGMH",
         description: "Home to the College of Business and Economics.",
-        position: [605, 333],
-        footprintFeet: [200, 150],
+        // Footprint traced from OpenStreetMap: three separate wings
+        // around the building's angled central atrium, not one
+        // contiguous footprint.
+        position: [638, 312],
+        footprintFeet: [420, 228],
         heightFeet: 75,
-        // Distinctive curved/wave facade with a deep notch, per the map.
-        footprintShape: [
-            [-1, -0.8], [0.5, -1], [1, -0.4], [0.7, 0.1],
-            [1, 0.6], [0.6, 1], [-0.3, 0.9], [-1, 0.6],
+        parts: [
+            {
+                points: [
+                    [628.8, 326.3], [628.9, 340.7], [641.1, 339.6], [650.7, 337.2], [658.3, 333.3],
+                    [666.4, 327.3], [670.7, 322.9], [653.7, 316.9], [678.7, 278.2], [707.5, 287.1],
+                    [680.8, 327.4], [683.2, 328.4], [675.5, 336.3], [672.3, 339], [667.4, 342],
+                    [659.5, 345.6], [648.2, 348.7], [643.4, 350], [629.2, 350.2], [629.2, 348.5],
+                    [567.6, 347.7], [567.6, 325.5],
+                ],
+            },
+            {
+                points: [
+                    [588, 294.5], [618.7, 310], [614.5, 315.1], [614.6, 319.4],
+                    [576.4, 319], [578.5, 309.1], [583, 300],
+                ],
+            },
+            {
+                points: [
+                    [605.4, 283.5], [624.4, 305.9], [630.2, 303.9], [638.7, 303.8], [648.1, 304.7],
+                    [665.5, 278.6], [654.8, 276], [643.7, 274.4], [633.5, 274.1], [633.4, 276.7],
+                    [623.6, 278], [613.3, 280.6],
+                ],
+            },
         ],
     },
     {

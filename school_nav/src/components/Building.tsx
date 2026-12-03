@@ -34,6 +34,23 @@ function toShapePath(points: [number, number][], halfWidth: number, halfDepth: n
     return path;
 }
 
+// Builds a path from absolute scene coordinates (as opposed to
+// toShapePath's fractional, footprint-relative ones), for parts whose
+// real-world polygon was traced directly in scene units.
+function toAbsolutePath(points: [number, number][]): THREE.Path {
+    const path = new THREE.Path();
+    points.forEach(([px, pz], index) => {
+        const sy = -pz;
+        if (index === 0) {
+            path.moveTo(px, sy);
+        } else {
+            path.lineTo(px, sy);
+        }
+    });
+    path.closePath();
+    return path;
+}
+
 function Building({ building, highlighted }: BuildingProps) {
 
     const [x, z] = building.position;
@@ -55,6 +72,17 @@ function Building({ building, highlighted }: BuildingProps) {
         return new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
     }, [building.footprintShape, building.footprintHoles, halfWidth, halfDepth, height]);
 
+    const partGeometries = useMemo(() => {
+        if (!building.parts) {
+            return null;
+        }
+        return building.parts.map((part) => {
+            const shape = new THREE.Shape(toAbsolutePath(part.points).getPoints());
+            const partHeight = (part.heightFeet ?? building.heightFeet) * UNITS_PER_FOOT;
+            return new THREE.ExtrudeGeometry(shape, { depth: partHeight, bevelEnabled: false });
+        });
+    }, [building.parts, building.heightFeet]);
+
     const label = building.abbr && (
         <Billboard position={[x, height + 10, z]}>
             <Text
@@ -69,6 +97,19 @@ function Building({ building, highlighted }: BuildingProps) {
             </Text>
         </Billboard>
     );
+
+    if (partGeometries) {
+        return (
+            <group>
+                {partGeometries.map((partGeometry, index) => (
+                    <mesh key={index} rotation={[-Math.PI / 2, 0, 0]} geometry={partGeometry}>
+                        <meshStandardMaterial color={color} />
+                    </mesh>
+                ))}
+                {label}
+            </group>
+        );
+    }
 
     if (building.subFootprints) {
         return (
