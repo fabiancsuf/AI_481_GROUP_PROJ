@@ -25,15 +25,15 @@
 }
 
 .location-legend li {
-    display: flex;
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    column-gap: 8px;
     align-items: baseline;
-    gap: 8px;
     font-size: 13px;
+    text-align: left;
 }
 
 .location-legend .abbr {
-    flex-shrink: 0;
-    min-width: 34px;
     font-weight: 700;
     color: #00244d;
 }

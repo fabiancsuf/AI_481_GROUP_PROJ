@@ -13,10 +13,10 @@ function LocationLegend() {
             <ul>
                 {sorted.map((building) => (
                     <li key={building.id}>
-                        {building.abbr && <span className="abbr">{building.abbr}</span>}
+                        <span className="abbr">{building.abbr ?? ""}</span>
                         <span className="name">{building.name}</span>
                     </li>
-                ))}
+    ))}
             </ul>
         </div>
     );
