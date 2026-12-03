@@ -122,8 +122,8 @@ function buildGrid(): WalkabilityGrid {
     let minZ = Infinity;
     let maxZ = -Infinity;
 
-    for (const line of tracedPaths) {
-        for (const [x, z] of line) {
+    for (const path of tracedPaths) {
+        for (const [x, z] of path.points) {
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (z < minZ) minZ = z;
@@ -189,7 +189,7 @@ function buildGrid(): WalkabilityGrid {
             }
         }
     }
-    markOnPath(tracedPaths);
+    markOnPath(tracedPaths.map((path) => path.points));
     markOnPath(buildingPerimeterPaths);
 
     return { originX: minX, originZ: minZ, cols, rows, cellSize: CELL_SIZE, walkable, onPath };

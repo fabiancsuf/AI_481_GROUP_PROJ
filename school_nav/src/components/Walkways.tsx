@@ -80,13 +80,13 @@ function Walkways() {
 
     return (
         <>
-            {tracedPaths.map((line, lineIndex) => (
+            {tracedPaths.map((path, pathIndex) => (
                 <LineStrip
-                    key={lineIndex}
-                    idPrefix={`path-${lineIndex}`}
-                    points={line}
+                    key={pathIndex}
+                    idPrefix={`path-${pathIndex}`}
+                    points={path.points}
                     y={PAVEMENT_Y}
-                    width={PAVEMENT_WIDTH}
+                    width={path.width ?? PAVEMENT_WIDTH}
                     color={PAVEMENT_COLOR}
                 />
             ))}
