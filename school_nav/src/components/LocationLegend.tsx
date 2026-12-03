@@ -1,11 +1,11 @@
 import { buildings } from "../data/buildings";
 import "../components_css/LocationLegend.css";
 
-// A reference list of every mapped building and its official campus-map
-// abbreviation (where it has one), so the abbreviation labels floating
-// over the buildings are always decodable.
+// A reference list of every mapped building that has an official
+// campus-map abbreviation, so the abbreviation labels floating over
+// the buildings are always decodable.
 function LocationLegend() {
-    const sorted = [...buildings].sort((a, b) => a.name.localeCompare(b.name));
+    const sorted = buildings.filter((building) => building.abbr).sort((a, b) => a.name.localeCompare(b.name));
 
     return (
         <div className="location-legend">
