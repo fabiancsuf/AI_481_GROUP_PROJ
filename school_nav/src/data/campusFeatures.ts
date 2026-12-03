@@ -287,4 +287,24 @@ export const campusFeatures: CampusFeature[] = [
         labelPosition: [947, -428],
         points: [[927.1, -397.2], [927.8, -459.5], [939.1, -459.4], [956.7, -459.3], [956.6, -454.9], [961.8, -454.9], [961.2, -401.5], [955.6, -401.5], [955.5, -397], [927.1, -397.2]],
     },
+    {
+        // Synthetic id: OSM maps the quad as dozens of tiny disjoint
+        // landuse=grass/leisure=garden slivers rather than one shape, so
+        // this is a convex hull over those fragments, not a single
+        // OpenStreetMap element.
+        id: 900001,
+        category: "field",
+        label: "Quad",
+        labelPosition: [447, 167],
+        points: [[269.4, 187.1], [269.7, 181.1], [371, 103.5], [466.5, 78.1], [587.8, 79.2], [587.5, 94], [555.7, 195.9], [496.1, 239.7], [441.9, 257], [419.7, 256.3], [269.4, 187.1]],
+    },
+    {
+        // Synthetic id, same reason as the Quad above: a convex hull over
+        // several small OSM grass/garden fragments near EC/SHCC/Engineering.
+        id: 900002,
+        category: "field",
+        label: "ECS Lawn",
+        labelPosition: [598, -86],
+        points: [[392.7, -74.7], [504.6, -157.9], [609.6, -185.7], [616.6, -185], [624.9, -182.6], [628.3, -180.2], [633.7, -174.8], [636.9, -171], [639.1, -166.7], [664.7, -115.7], [664.8, -110.4], [655.5, 11], [614.4, 48.5], [613.7, 49], [597.1, 55.9], [595.6, 56.1], [480.1, 18.2], [392.7, -74.7]],
+    },
 ];
