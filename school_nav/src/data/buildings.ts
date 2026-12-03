@@ -507,20 +507,6 @@ export const buildings: Building[] = [
         heightFeet: 50,
     },
     {
-        id: "ts",
-        name: "Titan Stadium",
-        abbr: "TS",
-        description: "CSUF's football and track stadium.",
-        position: [218, -523],
-        footprintFeet: [300, 60],
-        heightFeet: 35,
-        // Rounded stadium bowl, not a plain rectangle.
-        footprintShape: [
-            [-1, -0.5], [-0.6, -1], [0.6, -1], [1, -0.5],
-            [1, 0.5], [0.6, 1], [-0.6, 1], [-1, 0.5],
-        ],
-    },
-    {
         id: "tsc",
         name: "Titan Sports Complex",
         abbr: "TSC",
