@@ -1,4 +1,4 @@
-import { PathSegment } from "./Walkways";
+import { LineStrip } from "./Walkways";
 import { tracedStreets } from "../data/tracedStreets";
 
 // Streets render wider, darker, and lower than the pale pedestrian
@@ -16,31 +16,24 @@ function Streets() {
 
     return (
         <>
-            {tracedStreets.map((line, lineIndex) =>
-                line.slice(0, -1).map((from, segmentIndex) => {
-                    const to = line[segmentIndex + 1];
-                    const key = `${lineIndex}-${segmentIndex}`;
-
-                    return (
-                        <group key={key}>
-                            <PathSegment
-                                from={from}
-                                to={to}
-                                y={STREET_Y}
-                                width={STREET_WIDTH}
-                                color={STREET_COLOR}
-                            />
-                            <PathSegment
-                                from={from}
-                                to={to}
-                                y={STRIPE_Y}
-                                width={STRIPE_WIDTH}
-                                color={STRIPE_COLOR}
-                            />
-                        </group>
-                    );
-                })
-            )}
+            {tracedStreets.map((line, lineIndex) => (
+                <group key={lineIndex}>
+                    <LineStrip
+                        idPrefix={`street-${lineIndex}`}
+                        points={line}
+                        y={STREET_Y}
+                        width={STREET_WIDTH}
+                        color={STREET_COLOR}
+                    />
+                    <LineStrip
+                        idPrefix={`stripe-${lineIndex}`}
+                        points={line}
+                        y={STRIPE_Y}
+                        width={STRIPE_WIDTH}
+                        color={STRIPE_COLOR}
+                    />
+                </group>
+            ))}
         </>
     );
 }

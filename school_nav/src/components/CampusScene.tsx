@@ -10,6 +10,7 @@ import Building from "./Building"
 import Walkways from "./Walkways"
 import Streets from "./Streets"
 import Route from "./Route"
+import CampusFeatures from "./CampusFeatures"
 
 
 function Ground()
@@ -71,6 +72,9 @@ export default function CampusScene({
 
             {/* Environment */}
             <Ground />
+
+            {/* Parking structures, fields, and courts */}
+            <CampusFeatures />
 
             {/* Buildings */}
             {buildings.map((building) => (

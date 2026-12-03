@@ -33,6 +33,45 @@ export function PathSegment({ from, to, y, width, color }: PathSegmentProps) {
     );
 }
 
+type LineStripProps = {
+    points: [number, number][];
+    y: number;
+    width: number;
+    color: string;
+    idPrefix: string;
+};
+
+// A polyline rendered as a chain of PathSegment strips plus a round
+// joint disc at every vertex. Each segment is its own flat rectangle
+// with a hard butt end, so without a joint two segments meeting at an
+// angle (a turn, or a corner of a building's perimeter ring) leave a
+// visible notch or overlap where their edges don't line up -- the
+// "glitchy" pavement edges at corners. A disc the width of the path,
+// centered on the shared vertex, covers that gap regardless of the
+// turn angle and also rounds off the strip's open ends.
+export function LineStrip({ points, y, width, color, idPrefix }: LineStripProps) {
+    return (
+        <>
+            {points.slice(0, -1).map((from, index) => (
+                <PathSegment
+                    key={`${idPrefix}-seg-${index}`}
+                    from={from}
+                    to={points[index + 1]}
+                    y={y}
+                    width={width}
+                    color={color}
+                />
+            ))}
+            {points.map(([x, z], index) => (
+                <mesh key={`${idPrefix}-joint-${index}`} position={[x, y, z]} rotation={[-Math.PI / 2, 0, 0]}>
+                    <circleGeometry args={[width / 2, 16]} />
+                    <meshStandardMaterial color={color} />
+                </mesh>
+            ))}
+        </>
+    );
+}
+
 // Renders the real, OpenStreetMap-traced sidewalks/paths (see
 // src/data/tracedPaths.ts) as pavement strips, plus a thin apron
 // sidewalk ringing every building (see src/lib/buildingPerimeter.ts),
@@ -41,30 +80,26 @@ function Walkways() {
 
     return (
         <>
-            {tracedPaths.map((line, lineIndex) =>
-                line.slice(0, -1).map((from, segmentIndex) => (
-                    <PathSegment
-                        key={`${lineIndex}-${segmentIndex}`}
-                        from={from}
-                        to={line[segmentIndex + 1]}
-                        y={PAVEMENT_Y}
-                        width={PAVEMENT_WIDTH}
-                        color={PAVEMENT_COLOR}
-                    />
-                ))
-            )}
-            {buildingPerimeterPaths.map((ring, ringIndex) =>
-                ring.slice(0, -1).map((from, segmentIndex) => (
-                    <PathSegment
-                        key={`ring-${ringIndex}-${segmentIndex}`}
-                        from={from}
-                        to={ring[segmentIndex + 1]}
-                        y={PAVEMENT_Y}
-                        width={RING_WIDTH}
-                        color={PAVEMENT_COLOR}
-                    />
-                ))
-            )}
+            {tracedPaths.map((line, lineIndex) => (
+                <LineStrip
+                    key={lineIndex}
+                    idPrefix={`path-${lineIndex}`}
+                    points={line}
+                    y={PAVEMENT_Y}
+                    width={PAVEMENT_WIDTH}
+                    color={PAVEMENT_COLOR}
+                />
+            ))}
+            {buildingPerimeterPaths.map((ring, ringIndex) => (
+                <LineStrip
+                    key={ringIndex}
+                    idPrefix={`ring-${ringIndex}`}
+                    points={ring}
+                    y={PAVEMENT_Y}
+                    width={RING_WIDTH}
+                    color={PAVEMENT_COLOR}
+                />
+            ))}
         </>
     );
 }
