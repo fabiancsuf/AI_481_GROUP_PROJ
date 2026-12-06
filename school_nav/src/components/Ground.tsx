@@ -1,5 +1,5 @@
 
-
+import * as THREE from "three"
 
 function Ground()
 {
@@ -12,7 +12,9 @@ function Ground()
 		>
 
 			<planeGeometry args={[200,200]} />
-			<meshStandardMaterial color="green" />
+			<meshStandardMaterial 
+				color="green" 
+				side={THREE.DoubleSide}/>
 
 		</mesh>
 	);

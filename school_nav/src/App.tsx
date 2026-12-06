@@ -7,23 +7,24 @@ function App() {
 
     return (
 	
-		<Canvas
-			camera ={{
+		<Canvas style = {{width: '100vw', height: '100vh'}}
+			camera = {{
 						position: [30,30,30],
 						fov: 50
 					 }}
 		>
 
-			<ambientLight intensity={0.8} />
+			<ambientLight intensity={0.8} /> {/* Provides General lihgting across scened */}
 
-			<directionalLight
+			{/* Directional Lighting, used for light bouncing */}
+			<directionalLight	
 			position = {[20, 30, 10]}
 			intensity={2}
 			/>
 
-			<OrbitControls /> 
+			<OrbitControls /> {/* Provides Scene Movement */}
 
-			<Campus /> 
+			<Campus /> 	{/* Campus Environment Component: 3D entry */}
 		
 		</Canvas>
 		
