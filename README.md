@@ -5,4 +5,4 @@
 # DEVELOPED BY
 * Fabian Osegueda
 * James Nguyen
-* <NAME>
+* Dang Nguyen
