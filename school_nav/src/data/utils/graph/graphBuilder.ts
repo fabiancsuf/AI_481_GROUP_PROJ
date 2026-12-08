@@ -2,6 +2,7 @@ import parseOsm from "../../parseOsm"
 import { Node, osmGetNodes } from "./Node"
 import { Way, osmGetWays } from "./Way"
 import { Tag } from "./Tag"
+import { findBuildings } from "../buildings/buildings"
 
 /*
 
@@ -42,8 +43,42 @@ XML document Navigation:
 */
 
 
+export class CsufGraph
+{
 
-async function graphBuilder()
+	m_nodes: Map<Name, Node>;
+	m_ways: Map<Name, Way>;
+	m_buildings: Map<Name, Way>;
+
+	constructor(nodes: Map<Name, Node>, ways: Map<Name, Way>, buildings: Map<Name, Way>)
+	{
+		this.m_nodes = nodes;
+		this.m_ways = ways;
+		this.m_buildings = buildings;
+	}
+
+	getNodes(): Map<Name, Node>
+	{
+		return this.m_nodes;
+	}
+
+	getWays(): Map<Name, Way>
+	{
+		return this.m_ways;
+	}
+
+	getBuildings(): Map<Name, Way>
+	{
+		return this.m_buildings;
+	}
+
+
+	
+}
+
+
+
+export async function graphBuilder(): Promise<CsufGraph>
 {
 
 	try
@@ -53,7 +88,7 @@ async function graphBuilder()
 
 		let nodes: Map<Name, Node> | undefined = undefined; // Map allowing you to access nodes ID's // Done
 		let  ways: Map<Name, Way> | undefined  = undefined;  // Map to allow you to enter names of way
-		
+		let buildings: Map<Name, Way> | undefined = undefined;
 
 		// Put all Nodes into Node Map
 
@@ -70,10 +105,9 @@ async function graphBuilder()
 
 		// Inserting Ways
 		const  temp_ways: any = xmlDoc.getElementsByTagName("way"); // Get way tag // Used
-	
+		
 		ways = osmGetWays(temp_ways, nodes);
-
-		console.log(ways);
+		buildings = findBuildings(ways);
 
 
 		// Create Graph
@@ -102,9 +136,12 @@ async function graphBuilder()
 		
 		
 		}
+
 		
 		
 		
+		
+		return new CsufGraph(nodes, ways, buildings);
 	}
 	catch(error)	
 	{

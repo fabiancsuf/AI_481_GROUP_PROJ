@@ -1,18 +1,19 @@
-
+import { Way } from "../graph/Way"
 
 type Name = string;
 
 
-function findBuildings(ways: Map<Name, Way>): 
+export function findBuildings(ways: Map<Name, Way>): Map<Name, Way>
 {
 
-	const buildings: Map<Name, Way> = new Map<Name, Way>;	// Map allowing you to enter Building Names providing the buildings way
+	const buildings: Map<Name, Way> = new Map<Name, Way>();
+	
 	
 	for (const [i_key, i_value] of ways)
 	{
-		// Key way)id
-		// value way
-
+		let f_building: boolean = false;
+		let f_name: boolean = false;
+		
 		const cur_way: Way = i_value;
 
 		// check if contains building tag
@@ -22,11 +23,23 @@ function findBuildings(ways: Map<Name, Way>):
 		{
 			if (j_key == "building")
 			{
-				buildings.set(i_key, i_value);
+				f_building = true;
+			}
+			else if (j_key == "name")
+			{
+				f_name = true;
+			}
+
+			if (f_building && f_name)
+			{
+				buildings.set(j_value.getValue(), cur_way);
+				break;
 			}
 		}
+		
 	}
 
+	console.log("Buildings: ", buildings);
 	return buildings;
 	
 }

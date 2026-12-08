@@ -1,13 +1,25 @@
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import Campus from "./components/Campus"
-import graphBuilder from "./data/utils/graph/graphBuilder"
+import { graphBuilder, CsufGraph } from "./data/utils/graph/graphBuilder"
+import { searchBuildings } from "./data/utils/search/searchBuildings"
+import SearchBar from "./components/search/SearchBar"
+
+
+async function initialize()
+{
+	const csuf_graph: CsufGraph = await graphBuilder();
+	return csuf_graph;
+}
 
 
 function App() {
 
 	{/* Build Graph from OSM Data */}
-	{graphBuilder()}
+
+	const csuf_graph = initialize();
+	
+	
 	
     return (
 	
@@ -30,7 +42,8 @@ function App() {
 
 			
 			<Campus /> 	{/* Campus Environment Component: 3D entry */}
-		
+			< SearchBar buildings={csuf_graph.getBuildings()} />
+			
 		</Canvas>
 		
 		
