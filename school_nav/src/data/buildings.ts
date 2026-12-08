@@ -59,39 +59,91 @@ export const buildings: Building[] = [
         abbr: "TSU",
         description: "Student hub with dining, meeting rooms, and event space.",
         position: [0, 0],
-        footprintFeet: [300, 250],
+        // Real footprint from OpenStreetMap: two adjoining, unnamed
+        // building ways (OSM 1473370000, 1473370001) that share a common
+        // interior wall -- one contiguous building, not two separate
+        // ones -- next to Portola Pavilion. Real-world dimensions, not a
+        // plain rectangle -- the actual building is a narrow ~95x220ft
+        // complex, not the rough 300x250 square previously guessed.
+        // Merged into one exterior outline (dropping the shared interior
+        // wall both ways traced): rendering the two ways as separate
+        // parts gave each its own walkway ring along that wall, making
+        // the building look improperly split in half.
+        footprintFeet: [95, 220],
         heightFeet: 40,
-        // Stepped addition at the southeast corner (the 2016 expansion).
-        footprintShape: [
-            [-1, -1], [1, -1], [1, 0.3], [0.4, 0.3], [0.4, 1], [-1, 1],
+        parts: [
+            {
+                points: [
+                    [-6.9, -36.3], [14.3, -36.7], [14.5, -28.1], [14.7, -11.3],
+                    [15.8, 31.2], [15.9, 35.1], [14.4, 35.1], [14.4, 36.5],
+                    [1, 36.7], [1, 35.3], [-15.2, 35.5], [-15.3, 33.2],
+                    [-15.9, 11.4], [-2.7, 11], [-3.4, -10.8], [-6.7, -10.8],
+                ],
+            },
         ],
     },
     {
         id: "portola-pavilion",
         name: "Portola Pavilion",
         description: "Event and meeting space next to the Titan Student Union.",
-        position: [-17, -6],
-        footprintFeet: [173, 189],
+        position: [-26, 0],
+        // Real footprint from OpenStreetMap (OSM way 1473369999), in
+        // absolute scene coordinates like TSU's own parts above --
+        // Portola actually shares walls with TSU rather than sitting
+        // apart from it, which the previous plain 173x189ft rectangle
+        // (guessed before TSU had a real footprint) overlapped badly.
+        footprintFeet: [140, 217],
         heightFeet: 25,
+        parts: [
+            {
+                points: [
+                    [-49.2, -36.3], [-6.9, -36.3], [-6.7, -10.8], [-3.4, -10.8],
+                    [-2.7, 11], [-15.9, 11.4], [-15.3, 33.2], [-30.3, 33.3],
+                    [-30.6, 35.6], [-45.8, 35.9], [-47.3, 22.6], [-48.6, 22.6],
+                ],
+            },
+        ],
     },
     {
         id: "tsu-games-center",
         name: "TSU Games Center",
-        description: "Bowling, billiards, and arcade games (formerly Titan Bowl), next to the Titan Student Union.",
-        // Approximate: traced from a satellite/aerial screenshot, not
-        // surveyed data -- no OSM footprint exists for this building.
-        position: [95, 10],
-        footprintFeet: [150, 130],
+        description: "Bowling, billiards, and arcade games (formerly Titan Bowl), connected to the TSU Expansion wing east of the Titan Student Union.",
+        // Real footprint from OpenStreetMap relation 11593119 (outer way
+        // 111973045, inner courtyard hole way 845164542) -- a single,
+        // precise survey of this whole wing done in one edit, replacing
+        // the previous rough satellite-corner guess. The real wing is a
+        // jagged, stepped outline sharing its west wall with TSU's own
+        // parts above, with an open-air courtyard cut out of its
+        // interior rather than solid building throughout.
+        position: [60.6, 14.5],
+        footprintFeet: [277, 310],
         heightFeet: 22,
+        footprintShape: [
+            [-0.999, -0.825], [-0.238, -0.828], [-0.240, -0.945], [-0.039, -0.950], [-0.041, -0.968],
+            [0.238, -0.974], [0.240, -0.946], [0.416, -0.950], [0.414, -0.995], [0.775, -0.999],
+            [0.791, 0.072], [0.983, 0.072], [0.999, 0.970], [0.017, 0.999], [0.011, 0.343],
+            [-0.035, 0.343], [-0.035, 0.302], [-0.212, 0.306], [-0.212, 0.327], [-0.970, 0.323],
+            [-0.994, -0.499],
+        ],
+        footprintHoles: [
+            [
+                [-0.234, -0.600], [-0.219, 0.023], [-0.925, 0.035], [-0.925, -0.031],
+                [-0.901, -0.054], [-0.905, -0.499], [-0.931, -0.511], [-0.931, -0.588],
+            ],
+        ],
     },
     {
         id: "becker-amphitheater",
         name: "Becker Amphitheater",
         description: "Outdoor amphitheater and event space in the TSU plaza.",
-        // Approximate: traced from a satellite/aerial screenshot, not
-        // surveyed data -- OSM only has a point location for this one,
-        // not a footprint. Modeled as a short round platform/curb.
-        position: [170, 55],
+        // OSM only has a point location for this one (node 3603404268),
+        // not a footprint, so it's still modeled as a short round
+        // platform/curb -- but centered on that node's real coordinates
+        // now, converted through the same transform as everything else.
+        // The previous [170, 55] guess was about 104ft off, which placed
+        // it overlapping where TSU Games Center's real footprint
+        // actually is.
+        position: [139, 70],
         footprintFeet: [90, 90],
         heightFeet: 3,
         footprintShape: [
@@ -181,28 +233,88 @@ export const buildings: Building[] = [
     },
     {
         id: "khs",
-        name: "Kinesiology & Health Sciences",
+        name: "Kinesiology & Health Science / Titan Gymnasium",
         abbr: "KHS",
-        description: "Home to Kinesiology and Health Science programs.",
-        position: [307, -97],
-        footprintFeet: [150, 120],
+        description:
+            "Home to Kinesiology and Health Science programs; Titan Gymnasium (CSUF athletics) is part of the same building.",
+        // The mesh itself is drawn from the absolute parts.points below
+        // and ignores this field, but routing/search key off it -- placed
+        // on the building's west wing (where the named POIs actually
+        // sit, per the note below) rather than the full footprint's
+        // centroid: this building's huge, deeply-indented outline
+        // encloses an interior pocket of "walkable" grid cells near its
+        // geometric center that have no connecting path to the rest of
+        // the sidewalk network, so a centroid position there made every
+        // route to/from KHS fail to resolve. The on-screen "KHS" label
+        // no longer uses this field -- Building.tsx now floats it over
+        // the shape's actual area centroid instead.
+        position: [235.3, -105],
+        // Real footprint from OpenStreetMap way 111973051 (building=university,
+        // last surveyed 2024-10-18), translated east from where that survey
+        // placed it in this project's shared coordinate space: at its
+        // original coordinates the outline overlapped the Athletic Field
+        // (206493241 in campusFeatures.ts) by several points and grazed one
+        // of the tennis courts just south of it, while sitting only ~79ft
+        // from SRC. Shifted +25.3 scene units (~76ft) further east than that
+        // first fix, to match the ~200ft SRC-to-KHS gap measured directly
+        // off the official campus map image (pixel gap between the two
+        // buildings' outlines, scaled by SRC's real 298ft width) -- the
+        // previous +15 shift (~124ft gap) still read as "too close to SRC"
+        // against that reference. Clears the field and the tennis courts by
+        // an even wider margin than before, without moving SRC, the field,
+        // or the courts themselves. This single, continuous building is far
+        // larger (~493x484ft bounding box) than the two previous guessed
+        // rectangles, which did not come from any source and overlapped each
+        // other by ~145 sq units. Nominatim confirms both the "Kinesiology &
+        // Health Science" and "Titan Gymnasium" POIs fall inside this one
+        // outline (on its west wing), so the two are one physically
+        // contiguous structure, not separate buildings -- merged into a
+        // single entry rather than inventing an interior dividing wall that
+        // no source supports.
+        footprintFeet: [493, 484],
         heightFeet: 42,
-        // Chamfered top-left corner, per the campus map.
-        footprintShape: [
-            [-0.3, -1], [1, -1], [1, 1], [-1, 1], [-1, -0.3],
+        parts: [
+            {
+                points: [
+            [245.7, -173.2], [238.4, -172.5], [237.4, -173.4], [225, -170.2], [227.2, -158],
+            [228.3, -150.1], [229.4, -135.8], [229.1, -125.5], [227.5, -101.6], [238.6, -99],
+            [235, -79.5], [237.9, -74.1], [252.6, -74.4], [257.6, -74.3], [258.2, -68.3],
+            [264.9, -68.4], [265.4, -65.6], [266, -62.5], [256.2, -58.5], [263.3, -31.8],
+            [271.6, -35.7], [283.9, -35.5], [283.6, -41.3], [282.8, -44.1], [278.5, -55.2],
+            [293.2, -56.2], [293.4, -67.3], [293.4, -70.2], [305.9, -74.9], [311.8, -76.1],
+            [312.2, -73.9], [320.4, -74], [320.6, -78.2], [334.7, -79.3], [342, -78.4],
+            [341.8, -75.3], [351.6, -75.7], [353.5, -79.6], [355.3, -80.1], [355.6, -82.2],
+            [383.3, -82.5], [383.6, -80], [385.6, -78.9], [389.3, -79.1], [389.2, -90.2],
+            [384.4, -90.3], [384.2, -91.9], [362.2, -91.8], [362.1, -94.5], [354.2, -94.4],
+            [354.3, -92.1], [341.9, -91.7], [341.7, -94.5], [331.7, -94.4], [331.9, -89.2],
+            [320.7, -89], [320.2, -97.7], [323.6, -97.8], [324.2, -96], [380.1, -96.8],
+            [379.7, -114.3], [352.2, -113.9], [351.3, -153.9], [384, -154], [383.6, -174.9],
+            [373.1, -175.4], [373, -188.5], [369.9, -188.9], [369.6, -193.1], [306.6, -191.7],
+            [306.6, -174.3],
+                ],
+            },
         ],
     },
     {
-        id: "titan-gym",
-        name: "Titan Gymnasium",
-        abbr: "TG",
-        description: "Main gymnasium and home of CSUF athletics.",
-        position: [333, -137],
-        footprintFeet: [180, 150],
-        heightFeet: 45,
-        // Stepped corner where it meets KHS, per the map.
-        footprintShape: [
-            [-1, -0.3], [-0.3, -0.3], [-0.3, -1], [1, -1], [1, 1], [-1, 1],
+        id: "csuf-pool",
+        name: "CSUF Pool",
+        abbr: "POOL",
+        description: "Outdoor competition and diving pools adjoining the Titan Gymnasium/KHS building.",
+        // Real footprints from OpenStreetMap ways 172570174 and 172570175
+        // (leisure=swimming_pool, two adjoining pools just east of the KHS
+        // building). Converted to scene units with the same affine fit
+        // (lon/lat -> scene x/z, least-squares over all 71 matched KHS
+        // vertices, sub-0.1-unit residual) used to place the KHS outline
+        // itself, so these sit flush against KHS's real east wall rather
+        // than guessed -- this was previously open grass with no building.
+        // Shifted the same +25.3 scene units east as KHS below, to stay
+        // flush against its wall after that building's own re-positioning.
+        position: [401.3, -122],
+        footprintFeet: [76, 160],
+        heightFeet: 4,
+        parts: [
+            { points: [[389, -148.7], [389, -120.3], [413.8, -120.4], [413.7, -148.8]] },
+            { points: [[389.5, -117.2], [390, -95.2], [414.7, -95.7], [414.2, -117.8]] },
         ],
     },
     {
@@ -319,16 +431,29 @@ export const buildings: Building[] = [
         name: "Visual Arts Center",
         abbr: "VA",
         description: "Studios and galleries for the visual arts programs.",
-        position: [-47, 100],
-        footprintFeet: [160, 120],
+        position: [-19.8, 158.1],
+        // Real footprint from OpenStreetMap, in absolute scene coordinates
+        // (digitized the same way as TSU's parts above): the named
+        // "Visual Arts" building=university relation (OSM relation
+        // 5299945, 4 member ways) plus 4 further unnamed building=yes
+        // ways south of it (OSM 1503220100-103) that are also part of the
+        // complex -- 8 separate structures in all, spanning ~488x451ft.
+        // The previous subFootprints guess kept this building's old,
+        // much-smaller placeholder position, which put the real
+        // footprint's southern wings on top of a traced street; using
+        // the actual digitized shapes (and the position they imply)
+        // fixes that.
+        footprintFeet: [488, 451],
         heightFeet: 35,
-        // The Visual Arts Complex is really a row of several separate
-        // buildings (its own sculpture-map lists A, B, C, D, etc.), not
-        // one contiguous footprint.
-        subFootprints: [
-            { offsetFeet: [-55, -20], sizeFeet: [50, 60] },
-            { offsetFeet: [0, 10], sizeFeet: [60, 50] },
-            { offsetFeet: [55, -10], sizeFeet: [45, 70] },
+        parts: [
+            { points: [[-75.3,104.9],[-66.8,104.8],[-66.8,108.5],[-44.9,108.2],[-44.5,142],[-74.8,142.4]] },
+            { points: [[-41.1,142.1],[-41.6,108.2],[-31.3,108],[-31,131.2],[-23.8,131.1],[-23.6,141.9]] },
+            { points: [[-0.7,114.2],[-0.7,109.3],[3.1,109.3],[3.1,107.5],[3,100.8],[8.9,100.7],[9,109.2],[17,109.1],[16.9,107.3],[27.1,107.2],[27.2,114.3],[23.1,114.4],[23.3,127.8],[14.4,127.9],[14.6,141.1],[-15,141.5],[-15.4,114.4]] },
+            { points: [[56.5,89],[57.2,132.8],[57.3,137.4],[57.3,140],[57.3,140.5],[30,141],[29.3,106.7],[43.1,106.4],[43,96.8],[29.7,97],[29.5,88.8],[25.2,88.8],[25.1,83.4],[50.1,82.9],[50.2,89.1]] },
+            { points: [[-45.1,157.2],[44.2,155.5],[44.3,159.3],[48.1,159.2],[48.4,170.7],[44,170.8],[44.2,181.2],[-11.1,182.2],[-11.3,171.2],[-49.2,171.9],[-49.5,160.8],[-45.1,160.8]] },
+            { points: [[-101,158],[-71.8,157.6],[-71.8,160.9],[-57.8,160.6],[-57.5,182],[-71.8,182.2],[-71.1,232.8],[-99.9,233.2]] },
+            { points: [[-58.1,200.8],[0.4,200],[0.7,222.2],[-3.5,222.3],[-3.5,225.4],[-53.3,226.1],[-53.3,222.9],[-57.8,223]] },
+            { points: [[10.4,191.6],[61.2,191.3],[61.4,224],[60.8,226.9],[59.3,229.1],[57,230.7],[54.4,231.3],[10.7,231.6]] },
         ],
     },
     {
@@ -358,11 +483,21 @@ export const buildings: Building[] = [
         name: "Bookstore / Titan Shop",
         abbr: "TB",
         description: "Campus bookstore and spirit shop.",
-        position: [218, -10],
-        footprintFeet: [130, 100],
+        // Real footprint from OpenStreetMap (way 111973052), in absolute
+        // scene coordinates. The previous guessed L-shape rectangle at
+        // [218, -10] / 130x100ft was about 160ft off and significantly
+        // undersized next to the real ~170x224ft building.
+        position: [165, -17],
+        footprintFeet: [171, 224],
         heightFeet: 25,
-        footprintShape: [
-            [-1, -1], [1, -1], [1, 1], [0.3, 1], [0.3, 0.5], [-1, 0.5],
+        parts: [
+            {
+                points: [
+                    [133, -41.9], [161, -42.2], [160.8, -51.7], [179.4, -52],
+                    [179.7, -42.2], [189, -42.3], [189.9, 12.9], [180.7, 13.1],
+                    [180.7, 22.3], [162.3, 22.6], [161.9, 13.5], [134.1, 14.1],
+                ],
+            },
         ],
     },
     {

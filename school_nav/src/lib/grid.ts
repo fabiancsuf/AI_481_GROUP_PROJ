@@ -60,6 +60,13 @@ function pointInPolygon(x: number, z: number, polygon: [number, number][]): bool
 function buildingObstacles(): Obstacle[] {
     const obstacles: Obstacle[] = [];
     for (const building of buildings) {
+        if (building.parts) {
+            for (const part of building.parts) {
+                const polygon = offsetPolygon(part.points, BUILDING_CLEARANCE);
+                obstacles.push({ ...boundsOf(polygon), polygon });
+            }
+            continue;
+        }
         if (building.subFootprints) {
             for (const sub of building.subFootprints) {
                 const halfW = (sub.sizeFeet[0] * UNITS_PER_FOOT) / 2 + BUILDING_CLEARANCE;

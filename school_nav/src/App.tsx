@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import CampusScene from "./components/CampusScene";
 import SearchBar from "./components/SearchBar";
 import LocationLegend from "./components/LocationLegend";
+import AStarExploreToggle from "./components/AStarExploreToggle";
 import { buildings } from "./data/buildings";
 import { QUAD_POSITION } from "./data/walkways";
-import { findGridRoute } from "./lib/gridPathfinding";
+import { findGridRoute, findGridRouteWithTrace } from "./lib/gridPathfinding";
 
 function findBuilding(query: string) {
     const normalized = query.trim().toLowerCase();
@@ -19,6 +20,7 @@ function App() {
     const [fromQuery, setFromQuery] = useState("");
     const [destinationQuery, setDestinationQuery] = useState("");
     const [hasSearched, setHasSearched] = useState(false);
+    const [exploreActive, setExploreActive] = useState(false);
 
     function handleSearch(from: string, destination: string) {
         setFromQuery(from);
@@ -34,6 +36,16 @@ function App() {
     const route = matchedBuilding
         ? findGridRoute(startPosition, matchedBuilding.position)
         : null;
+
+    // Only re-run A* with tracing enabled when the overlay is actually
+    // on, so the normal search-on-every-query path above stays the sole
+    // cost of routing when nobody has opened the visualization.
+    const exploreTrace = useMemo(() => {
+        if (!exploreActive || !matchedBuilding) {
+            return null;
+        }
+        return findGridRouteWithTrace(startPosition, matchedBuilding.position);
+    }, [exploreActive, matchedBuilding, startPosition]);
 
     return (
         <div style={{
@@ -91,6 +103,12 @@ function App() {
                 startBuildingId={startBuilding?.id}
                 routePositions={route?.points ?? []}
                 startPosition={startPosition}
+                exploreTrace={exploreTrace}
+            />
+
+            <AStarExploreToggle
+                active={exploreActive}
+                onToggle={() => setExploreActive((prev) => !prev)}
             />
 
         </div>

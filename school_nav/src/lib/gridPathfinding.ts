@@ -25,10 +25,25 @@ const NEIGHBORS: [number, number, number][] = [
     [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2],
 ];
 
+// One A* iteration, recorded for the "Explore A*" visualization: the
+// node popped as current this iteration, plus every neighbor cell that
+// was (re)opened while expanding it. Replaying these in order lets a
+// viewer reconstruct the open/closed sets at any point in the search
+// without the algorithm itself tracking anything extra.
+export type AStarStep = {
+    current: Cell;
+    opened: Cell[];
+};
+
 // A* over the walkability grid. Diagonal moves are only allowed when
 // both adjacent cardinal cells are also walkable, so the path never
 // cuts across the corner of an obstacle.
-function findGridCellPath(start: Cell, goal: Cell): Cell[] | null {
+//
+// `trace`, when passed, is appended to in place with one AStarStep per
+// iteration -- purely an observation hook for the visualization layer;
+// omitting it (the normal routing path) costs nothing extra and changes
+// no behavior.
+function findGridCellPath(start: Cell, goal: Cell, trace?: AStarStep[]): Cell[] | null {
     const startKey = cellKey(start[0], start[1]);
     const goalKey = cellKey(goal[0], goal[1]);
 
@@ -51,6 +66,10 @@ function findGridCellPath(start: Cell, goal: Cell): Cell[] | null {
         }
         if (current === null) break;
 
+        const currentCell = keyToCell.get(current)!;
+        const step: AStarStep | undefined = trace ? { current: currentCell, opened: [] } : undefined;
+        if (step) trace!.push(step);
+
         if (current === goalKey) {
             const path: Cell[] = [keyToCell.get(current)!];
             while (cameFrom.has(path[path.length - 1][1] * grid.cols + path[path.length - 1][0])) {
@@ -62,7 +81,7 @@ function findGridCellPath(start: Cell, goal: Cell): Cell[] | null {
 
         open.delete(current);
         closed.add(current);
-        const [col, row] = keyToCell.get(current)!;
+        const [col, row] = currentCell;
 
         for (const [dc, dr, cost] of NEIGHBORS) {
             const nCol = col + dc;
@@ -86,6 +105,7 @@ function findGridCellPath(start: Cell, goal: Cell): Cell[] | null {
                 gScore.set(neighborKey, tentativeG);
                 fScore.set(neighborKey, tentativeG + heuristic([nCol, nRow], goal));
                 open.add(neighborKey);
+                if (step) step.opened.push([nCol, nRow]);
             }
         }
     }
@@ -170,4 +190,50 @@ export function findGridRoute(startWorld: [number, number], goalWorld: [number, 
     }
 
     return { points: simplified, distanceFeet: distanceUnits / UNITS_PER_FOOT };
+}
+
+export type GridRouteWithTrace = {
+    result: GridRouteResult | null;
+    trace: AStarStep[];
+    pathCells: Cell[];
+};
+
+// Same routing as findGridRoute, but also returns the raw A* execution
+// trace (and the unsimplified cell path it found) for the "Explore A*"
+// visualization layer. Kept as a separate entry point so the normal
+// search-on-every-query path (findGridRoute, used for actual routing)
+// is completely unaffected by the visualization feature.
+export function findGridRouteWithTrace(
+    startWorld: [number, number],
+    goalWorld: [number, number]
+): GridRouteWithTrace {
+    const startCell = nearestWalkableCell(grid, startWorld[0], startWorld[1]);
+    const goalCell = nearestWalkableCell(grid, goalWorld[0], goalWorld[1]);
+    if (!startCell || !goalCell) {
+        return { result: null, trace: [], pathCells: [] };
+    }
+
+    const trace: AStarStep[] = [];
+    const cellPath = findGridCellPath(startCell, goalCell, trace);
+    if (!cellPath) {
+        return { result: null, trace, pathCells: [] };
+    }
+
+    const worldPath = cellPath.map(([col, row]) => cellToWorld(grid, col, row));
+    const full: [number, number][] = [startWorld, ...worldPath, goalWorld];
+    const simplified = simplifyPath(full);
+
+    let distanceUnits = 0;
+    for (let i = 0; i < simplified.length - 1; i++) {
+        distanceUnits += Math.hypot(
+            simplified[i + 1][0] - simplified[i][0],
+            simplified[i + 1][1] - simplified[i][1]
+        );
+    }
+
+    return {
+        result: { points: simplified, distanceFeet: distanceUnits / UNITS_PER_FOOT },
+        trace,
+        pathCells: cellPath,
+    };
 }

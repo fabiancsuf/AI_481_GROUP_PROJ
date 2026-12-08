@@ -51,10 +51,76 @@ function toAbsolutePath(points: [number, number][]): THREE.Path {
     return path;
 }
 
+// Area-weighted centroid of a simple polygon (shoelace formula), used to
+// float a building's label over its actual visual mass -- distinct from
+// `building.position`, which for some buildings (e.g. one with a huge,
+// deeply-indented outline) is deliberately placed on a routable wing
+// rather than the shape's true center, so routing/search still resolve.
+function shoelaceArea(points: [number, number][]): number {
+    let area = 0;
+    const n = points.length;
+    for (let i = 0; i < n; i++) {
+        const [x0, y0] = points[i];
+        const [x1, y1] = points[(i + 1) % n];
+        area += x0 * y1 - x1 * y0;
+    }
+    return area / 2;
+}
+
+function polygonCentroid(points: [number, number][]): [number, number] {
+    let area = 0;
+    let cx = 0;
+    let cy = 0;
+    const n = points.length;
+    for (let i = 0; i < n; i++) {
+        const [x0, y0] = points[i];
+        const [x1, y1] = points[(i + 1) % n];
+        const cross = x0 * y1 - x1 * y0;
+        area += cross;
+        cx += (x0 + x1) * cross;
+        cy += (y0 + y1) * cross;
+    }
+    area /= 2;
+    if (Math.abs(area) < 1e-6) {
+        return points[0];
+    }
+    return [cx / (6 * area), cy / (6 * area)];
+}
+
 function Building({ building, highlighted }: BuildingProps) {
 
     const [x, z] = building.position;
     const [footprintWidth, footprintDepth] = building.footprintFeet;
+    const halfWidthForLabel = (footprintWidth * UNITS_PER_FOOT) / 2;
+    const halfDepthForLabel = (footprintDepth * UNITS_PER_FOOT) / 2;
+
+    // Label anchor: the centroid of the actual rendered geometry (parts,
+    // or the traced footprint outline) when available, falling back to
+    // `position` for a plain rectangle -- where it's already the center.
+    const [labelX, labelZ] = useMemo((): [number, number] => {
+        if (building.parts && building.parts.length > 0) {
+            let totalArea = 0;
+            let wx = 0;
+            let wz = 0;
+            for (const part of building.parts) {
+                const [cx, cz] = polygonCentroid(part.points);
+                const area = Math.abs(shoelaceArea(part.points));
+                totalArea += area;
+                wx += cx * area;
+                wz += cz * area;
+            }
+            if (totalArea > 0) {
+                return [wx / totalArea, wz / totalArea];
+            }
+        }
+        if (building.footprintShape) {
+            const absolute = building.footprintShape.map(
+                ([fx, fz]) => [x + fx * halfWidthForLabel, z - fz * halfDepthForLabel] as [number, number]
+            );
+            return polygonCentroid(absolute);
+        }
+        return [x, z];
+    }, [building.parts, building.footprintShape, x, z, halfWidthForLabel, halfDepthForLabel]);
 
     const halfWidth = (footprintWidth * UNITS_PER_FOOT) / 2;
     const halfDepth = (footprintDepth * UNITS_PER_FOOT) / 2;
@@ -84,7 +150,7 @@ function Building({ building, highlighted }: BuildingProps) {
     }, [building.parts, building.heightFeet]);
 
     const label = building.abbr && (
-        <Billboard position={[x, height + 10, z]}>
+        <Billboard position={[labelX, height + 10, labelZ]}>
             <Text
                 fontSize={10}
                 color="white"

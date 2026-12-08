@@ -11,6 +11,8 @@ import Walkways from "./Walkways"
 import Streets from "./Streets"
 import Route from "./Route"
 import CampusFeatures from "./CampusFeatures"
+import AStarVisualization from "./AStarVisualization"
+import type { GridRouteWithTrace } from "../lib/gridPathfinding"
 
 
 function Ground()
@@ -41,6 +43,7 @@ type CampusSceneProps = {
     startBuildingId?: string;
     routePositions?: [number, number][];
     startPosition?: [number, number];
+    exploreTrace?: GridRouteWithTrace | null;
 };
 
 export default function CampusScene({
@@ -48,6 +51,7 @@ export default function CampusScene({
     startBuildingId,
     routePositions = [],
     startPosition = QUAD_POSITION,
+    exploreTrace = null,
 }: CampusSceneProps) {
 
     return (
@@ -93,6 +97,11 @@ export default function CampusScene({
 
             {/* Route to the searched building */}
             <Route positions={routePositions} />
+
+            {/* Subtle A* exploration overlay (toggled via "Explore A*") */}
+            {exploreTrace && exploreTrace.trace.length > 0 && (
+                <AStarVisualization trace={exploreTrace.trace} pathCells={exploreTrace.pathCells} />
+            )}
 
             {/* "You are here" marker at the chosen starting point */}
             <mesh position={[startPosition[0], 2, startPosition[1]]}>

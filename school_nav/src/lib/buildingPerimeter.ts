@@ -52,6 +52,12 @@ function ringFor(
 // the entrance side, and every building reads as having a real apron
 // sidewalk, the way most campus buildings do.
 export const buildingPerimeterPaths: [number, number][][] = buildings.flatMap((building) => {
+    if (building.parts) {
+        return building.parts.map((part) => {
+            const ring = offsetPolygon(part.points, RING_OFFSET);
+            return [...ring, ring[0]];
+        });
+    }
     if (building.subFootprints) {
         return building.subFootprints.map((sub) =>
             ringFor(
