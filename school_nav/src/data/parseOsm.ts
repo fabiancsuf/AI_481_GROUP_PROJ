@@ -1,4 +1,4 @@
-import loadOsm from "./services/loadOsm.ts"eturn new Promise()
+import loadOsm from "./services/loadOsm.ts"
 
 /*
 Notes:
@@ -15,25 +15,32 @@ Notes:
 
 */
 
-async function parseOsm(): Document
+async function parseOsm(): Promise<Document>
 {
 
-	const xmlText = await loadOSM();
-
-	const parser = new DOMparser(); // dom parser object
-
-	
-	// parse and save xml document
-	const xmlDoc = parser.parseFromString(xmlText, "application/xml"); // String -> DOM-Object
-
-	if (xmlDoc.querySelector("parsererror"))
+	try
 	{
-		throw new Error("INVALID XML DOC");
-	}
+		const xmlText = await loadOsm();
+		
+		const parser = new DOMParser(); // dom parser object
 
-	return xmlDoc; // xml document object
-	
+		
+		// parse and save xml document
+		const xmlDoc = parser.parseFromString(xmlText, "application/xml"); // String -> DOM-Object
+
+		if (xmlDoc.querySelector("parsererror"))
+		{
+			throw new Error("INVALID XML DOC");
+		}
+
+		return xmlDoc; // xml document object
+	}
+	catch (error)
+	{
+		console.error("OSM parser Failed", error);
+		throw error;
+	}
 }
 
 
-export as default parseOsm;
+export default parseOsm;

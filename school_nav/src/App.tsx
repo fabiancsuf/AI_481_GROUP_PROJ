@@ -1,10 +1,14 @@
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import Campus from "./components/Campus"
+import graphBuilder from "./data/utils/graph/graphBuilder"
 
 
 function App() {
 
+	{/* Build Graph from OSM Data */}
+	{graphBuilder()}
+	
     return (
 	
 		<Canvas style = {{width: '100vw', height: '100vh'}}
@@ -24,6 +28,7 @@ function App() {
 
 			<OrbitControls /> {/* Provides Scene Movement */}
 
+			
 			<Campus /> 	{/* Campus Environment Component: 3D entry */}
 		
 		</Canvas>
